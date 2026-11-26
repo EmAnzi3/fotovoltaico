@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Alayan Solar Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: strumento commerciale per EPC e sviluppatori, tecnico e sobrio
+   IDEA la sezione di cantiere di un elaborato tecnico: terreno sezionato, mezzi in scala dalle schede Alayan
+   PICTURE sezione animata dell'impianto fase per fase, mezzi con livree reali che eseguono la lavorazione
+   COLOUR bianco, antracite Alayan, rosso Alayan per energia e azioni, giallo macchina, blu modulare
+   TYPE Barlow Condensed per titoli e numeri, Barlow per il testo
+   LAYOUT laptop: scena 2/3 + pannello 1/3, fasi sotto; telefono: titolo, scena scorrevole, fasi, pannello */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171a);--ink:light-dark(#1d2226,#eef1f3);--soft:light-dark(#5b666e,#a9b4bb);--line:light-dark(#dfe4e7,#2e353b);--panel:light-dark(#f4f6f7,#1c2125);--char:#24292e;--red:#e60026;--blu:#2a7ab8;--sec:#5a6670}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.top{background:var(--char);color:#fff;display:flex;align-items:center;gap:18px;padding:12px max(4vw,16px);position:sticky;top:0;z-index:20}
+.logo{font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#fff;text-decoration:none}
+.logo b{color:var(--red)}
+.top .div{color:#c8d0d5;font-size:15px;flex:1}
+.cart{background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}
+.cart span{background:#fff;color:var(--red);border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.band{padding:clamp(22px,3vw,44px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font:700 clamp(32px,4vw,50px)/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h2{font:700 clamp(26px,2.6vw,34px)/1.1 'Barlow Condensed',sans-serif;margin:0 0 8px}
+h3{font:700 22px/1.15 'Barlow Condensed',sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);margin:0;max-width:64ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:none;border-radius:6px;padding:8px 14px;min-height:40px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--char);color:#fff}
+.ghost{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600}
+.ghost[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.explorer{display:grid;gap:16px}
+.side .ca,.side .cb{display:flex;flex-direction:column;gap:12px}
+@media(min-width:900px){.side{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px 36px;align-items:start}}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.sv{overflow-x:auto;scrollbar-width:thin}
+.scene{position:relative;aspect-ratio:1200/330;width:100%;min-width:760px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;width:30px;height:39px;border:0;background:none;padding:0}
+.pin span{position:absolute;left:0;top:0;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 2px 5px #0005;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.pin::after{content:'';position:absolute;left:50%;bottom:0;translate:-50% 0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid var(--c)}
+.pin.mac span{color:#1d2226}
+.pin[aria-pressed=true]{z-index:2}
+.pin[aria-pressed=true] span{outline:3px solid var(--char);outline-offset:1px}
+.as{cursor:pointer}
+.as:hover{filter:brightness(1.06)}
+.fresh{animation:fade .4s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fresh{animation:none}}
+.rail{display:flex;align-items:stretch;gap:6px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;flex:1}
+.steps button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 6px;text-align:left;min-height:58px;font-size:13px;line-height:1.2;font-weight:600;hyphens:manual}
+.steps button b{display:block;font:700 18px/1 'Barlow Condensed',sans-serif;color:var(--soft);margin-bottom:3px}
+.steps button[aria-current=step]{background:var(--char);color:#fff;border-color:var(--char)}
+.steps button[aria-current=step] b{color:var(--red)}
+.nav{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:36px;flex:none;font-size:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;font-size:13.5px;color:var(--soft);border-top:1px solid var(--line);background:var(--bg)}
+.legend i,.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.side{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.kick{font-size:14px;color:var(--soft);font-weight:600}
+.side p{margin:0;color:var(--soft);font-size:15px}
+.list{display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 0 0 12px;min-height:46px}
+.item>button:first-of-type{flex:1;border:0;background:none;text-align:left;padding:10px 0;font-weight:600;font-size:15px}
+.item small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.plus{border:0;border-left:1px solid var(--line);background:none;width:46px;align-self:stretch;font-size:20px;color:var(--red);border-radius:0 8px 8px 0}
+.plus[aria-pressed=true]{color:#2e8b57}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13.5px;min-height:34px}
+.lab{font-size:14px;font-weight:700;margin-top:2px}
+.primary{background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 16px;font-weight:700;min-height:46px}
+.back{border:0;background:none;padding:0;color:var(--soft);font-size:14px;text-align:left;min-height:32px}
+.photo{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 35%}
+.photo.fit img{object-fit:contain;padding:8px}
+.photo figcaption{font-size:13px;color:var(--soft);padding:6px 10px;background:var(--panel)}
+.site{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;font-weight:600;color:var(--ink);text-decoration:none;width:max-content;max-width:100%}
+.site:hover{border-color:var(--red);color:var(--red)}
+.fam{display:inline-flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--soft);padding-right:10px;width:44%}
+.src{font-size:13px;color:var(--soft)}
+.gantt{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.g{display:grid;grid-template-columns:230px repeat(8,minmax(56px,1fr));min-width:760px}
+.g>div{border-bottom:1px solid var(--line);padding:6px 8px;font-size:14px;display:flex;align-items:center}
+.g .gh{font-weight:700;background:var(--panel);font-size:13px}
+.g .gh button{border:0;background:none;font:700 16px 'Barlow Condensed',sans-serif;width:100%;min-height:36px;border-radius:6px}
+.g .gh button.on{background:var(--char);color:#fff}
+.g .fh{grid-column:1/-1;font-weight:700;font-size:13.5px;background:var(--bg);padding-top:12px}
+.g .rl button{border:0;background:none;text-align:left;padding:0;font-size:14px}
+.g .cell{padding:6px 2px}
+.g .cell.cur{background:color-mix(in srgb,var(--red) 7%,transparent)}
+.bar{height:18px;width:100%;background:var(--c)}
+.bar.cont{background:repeating-linear-gradient(135deg,var(--c) 0 4px,color-mix(in srgb,var(--c) 30%,transparent) 4px 8px);opacity:.75}
+.bar.s{border-radius:4px 0 0 4px}.bar.e{border-radius:0 4px 4px 0}.bar.s.e{border-radius:4px}
+.gnote{font-size:13.5px;color:var(--soft);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.gnote span{display:inline-flex;align-items:center;gap:6px}
+.gnote i{display:inline-block;width:24px;height:12px;border-radius:3px;background:var(--sec)}
+.gnote i.c{background:repeating-linear-gradient(135deg,var(--sec) 0 4px,#5a667044 4px 8px)}
+.dark{background:var(--char);color:#fff}
+.dark p{color:#c3cbd0}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,4vw,56px)}
+.case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.case div{background:#2f353b;border-radius:8px;padding:12px 14px;font-size:15px}
+.case b{display:block;color:#fff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-content:start}
+.figs b{display:block;font:700 clamp(34px,4vw,48px)/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
+.figs b em{font-style:normal;color:var(--red)}
+.figs span{font-size:14.5px;color:#c3cbd0}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.types article{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.types p{margin:0;color:var(--soft);font-size:15px;flex:1}
+footer{border-top:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:inherit}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 80px #0006}
+dialog::backdrop{background:#0d1114aa}
+.dlg{padding:22px;display:grid;gap:14px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.x{border:0;background:var(--panel);border-radius:50%;width:44px;height:44px;font-size:22px}
+.sel{display:grid;gap:4px}
+.sel .ph{font-weight:700;font-size:14px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.row button{border:0;background:none;color:var(--red);font-size:14px;min-height:36px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}
+input,textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:var(--panel);width:100%}
+textarea{min-height:76px;resize:vertical}
+.full{grid-column:1/-1}
+.contact{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14.5px}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--char);color:#fff;padding:11px 18px;border-radius:8px;font-size:15px;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+@media(max-width:900px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.types{grid-template-columns:1fr}}
+@media(max-width:600px){.top .div{display:none}.top{gap:10px}.rail{padding:8px}.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.steps button{flex:0 0 118px;scroll-snap-align:start}.nav{display:none}.fields{grid-template-columns:1fr}.case{grid-template-columns:1fr}.legend{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="logo" href="https://www.alayanrentals.com" aria-label="Alayan Rentals">ALAYAN<b>.</b></a>
+<span class="div">Soluzioni per il fotovoltaico</span>
+<button class="cart" id="cartBtn" type="button">Il mio progetto <span id="count">0</span></button>
+</header>
+
+<main>
+<section class="band" aria-labelledby="t1">
+<div class="wrap">
+<div class="head">
+<div>
+<h1 id="t1">Il tuo impianto fotovoltaico, dal campo base all'O&amp;M</h1>
+<p class="lead">Segui le 8 fasi del cantiere in sezione: ogni mezzo è disegnato con le proporzioni della sua scheda tecnica e mostra la lavorazione che svolge.</p>
+</div>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Tipologia di impianto"><button type="button" data-type="terra" aria-pressed="true">A terra</button><button type="button" data-type="agri" aria-pressed="false">Agrivoltaico</button></div>
+<button class="ghost" id="play" type="button" aria-pressed="false">▶ Guarda l'avanzamento</button>
+</div>
+</div>
+
+<div class="explorer">
+<div class="stage">
+<div class="sv"><div class="scene" id="scene"><svg id="svg" viewBox="0 150 1200 330" role="img" aria-label="Sezione animata del cantiere fotovoltaico nella fase selezionata"></svg><div class="pins" id="pins"></div></div></div>
+<div class="rail"><button class="nav" id="prev" type="button" aria-label="Fase precedente">‹</button><nav class="steps" id="steps" aria-label="Fasi del progetto"></nav><button class="nav" id="next" type="button" aria-label="Fase successiva">›</button></div>
+<div class="legend" id="legend"></div>
+</div>
+<aside class="side" id="side" aria-live="polite"></aside>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" aria-labelledby="t2">
+<div class="wrap">
+<h2 id="t2">Una regia unica: chi lavora sul tuo cantiere, e quando</h2>
+<p class="lead">Il campo base, l'energia, l'illuminazione e la sicurezza restano attivi per tutta la costruzione: un solo fornitore per tutte le fasi significa meno interfacce e un solo referente.</p>
+<div class="gantt" style="margin-top:16px;background:var(--bg)"><div class="g" id="gantt"></div></div>
+<p class="gnote"><span><i></i>Impiego principale nella fase</span><span><i class="c"></i>Impiego di supporto o presenza continua fino allo smobilizzo</span><span>Seleziona una riga per la scheda, un numero per la fase.</span></p>
+</div>
+</section>
+
+<section class="band dark" aria-labelledby="t3">
+<div class="wrap cols">
+<div>
+<h2 id="t3">Un impegno forte e continuo nel fotovoltaico</h2>
+<p>Abbiamo servito progetti fotovoltaici per oltre 1 GW complessivo, con decine di clienti nazionali e internazionali: EPC, sviluppatori e società di manutenzione che trovano in Alayan un unico partner per tutte le fasi del cantiere.</p>
+<div class="case">
+<div><b>Battipalo con GPS</b>Installazione automatizzata e precisa delle strutture di sostegno</div>
+<div><b>Miniescavatori e minipale</b>Preparazione del terreno nelle fasi preliminari</div>
+<div><b>Sollevatori telescopici</b>Movimentazione, con supporto tecnico dedicato</div>
+<div><b>Spazzole professionali</b>Pulizia dei pannelli senza rovinare la superficie</div>
+</div>
+</div>
+<div class="figs">
+<div><b>&gt;1 <em>GW</em></b><span>di progetti fotovoltaici serviti, per decine di clienti nazionali e internazionali</span></div>
+<div><b>61</b><span>filiali tra Italia, Spagna e Portogallo (p. 3)</span></div>
+<div><b>4 <em>ore</em></b><span>massimo per l'intervento in cantiere dalla segnalazione del guasto (p. 10)</span></div>
+<div><b>8 <em>ore</em></b><span>oltre questa durata di riparazione: macchina sostituita o un giorno di noleggio gratuito (p. 10)</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="t4">
+<div class="wrap">
+<h2 id="t4">Ogni tipologia di impianto ha il suo cantiere</h2>
+<div class="types">
+<article><h3>A terra, utility-scale</h3><p>Logistica ed esecuzione complesse su grandi superfici: un servizio completo e integrato, con competenze maturate su cantieri oltre i 20 MW (p. 16).</p><button class="ghost" type="button" data-goto="terra">Esplora il cantiere a terra</button></article>
+<article><h3>Agrivoltaico</h3><p>Mezzi cingolati e movimentazione mirata tra le file per non danneggiare il terreno agricolo; piattaforme dedicate per installare e mantenere i moduli elevati (p. 17).</p><button class="ghost" type="button" data-goto="agri">Esplora il cantiere agrivoltaico</button></article>
+<article><h3>Coperture</h3><p>Cantieri compatti: piattaforme autocarrate e verticali, sistemi di sollevamento dei materiali ed energia temporanea continuativa, nel rispetto della sicurezza in quota (p. 17).</p><button class="ghost" type="button" id="roofBtn">Aggiungi al progetto</button></article>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+<span>Contenuti: Alayan, <i>Guida alle soluzioni per il fotovoltaico</i> (pp. 10–47). Mezzi disegnati con le proporzioni delle schede tecniche; illustrazione indicativa. Modelli, pesi e disponibilità da verificare con le filiali Alayan.</span>
+<span>Numero Verde 800 333 828 · <a href="https://www.alayanrentals.com">alayanrentals.com</a></span>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+<div class="dlg">
+<div class="dh"><div><h2 id="dt">Il mio progetto</h2><p class="src" style="margin:0">Raccogli le soluzioni e invia il riepilogo al tuo referente Alayan.</p></div><button class="x" type="button" id="close" aria-label="Chiudi">×</button></div>
+<div class="sel" id="selList"></div>
+<div class="fields">
+<label for="f_co">Società<input id="f_co" autocomplete="organization" placeholder="Es. EPC Solare S.r.l."></label>
+<label for="f_loc">Località del cantiere<input id="f_loc" placeholder="Comune e provincia"></label>
+<label for="f_mw">Potenza dell'impianto (MWp)<input id="f_mw" inputmode="decimal" placeholder="Es. 25"></label>
+<label for="f_per">Periodo indicativo<input id="f_per" placeholder="Es. marzo – settembre 2027"></label>
+<label class="full" for="f_note">Note<textarea id="f_note" placeholder="Accessi, tipo di terreno, persone in picco, orari di lavoro…"></textarea></label>
+</div>
+<label for="sum">Riepilogo da inviare<textarea id="sum" readonly style="min-height:150px;font-size:14px"></textarea></label>
+<div class="ctl"><button class="primary" type="button" id="copy">Copia il riepilogo</button><button class="ghost" type="button" id="clear">Svuota il progetto</button></div>
+<div class="contact">Nessuna richiesta parte da questa pagina: incolla il riepilogo in una email al tuo referente oppure chiama il Numero Verde <b>800 333 828</b>.</div>
+</div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const FAM={mac:{n:'Macchine e sollevamento',bu:'Alayan Rentals',c:'#f0b323'},pow:{n:'Energia e illuminazione',bu:'Alayan Power',c:'#e60026'},mod:{n:'Moduli di cantiere',bu:'Alayan Modular',c:'#2a7ab8'},sec:{n:'Sicurezza del sito',bu:'Anti-Intrusione',c:'#5a6670'}};
+const PH=[
+{n:'Allestimento del cantiere',s:'Allesti­mento',d:'Si organizza il campo base e si mette in sicurezza l\'area: uffici, spogliatoi e sanitari, energia per il cantiere, illuminazione e sorveglianza del perimetro. Questi apprestamenti restano attivi fino allo smobilizzo.',p:['moduli','sanitari','ge','bat','quadri','torri','anti']},
+{n:'Preparazione dell\'area',s:'Prepara­zione',d:'Si rimuove la vegetazione, si scavano le tracce per cavi e recinzioni, si stende la ghiaia e si compattano piste e piazzole: serve un piano stabile, livellato e accessibile ai mezzi.',p:['esc','minipale','rulli','verde']},
+{n:'Strutture di supporto',s:'Strutture',d:'Il battipalo cingolato infigge i pali in acciaio secondo le coordinate di progetto. Su terreno roccioso si passa a trivelle e plinti in calcestruzzo, preparati in sito.',p:['battipalo','trivelle','benna']},
+{n:'Montaggio dei moduli',s:'Montaggio',d:'Telescopici e carrelli fuoristrada distribuiscono pallet e strutture lungo le file; le piattaforme a pantografo permettono di fissare i moduli in quota in sicurezza.',p:['tele','carrelli','accessori','piattaforme']},
+{n:'Cablaggio e connessioni',s:'Cablaggio',d:'Escavatori con benna stretta aprono le canalette per i cavi interrati; posacavi e avvolgicavi trainati assicurano una posa ordinata anche sui grandi impianti.',p:['esc','posacavi']},
+{n:'Collaudo e messa in servizio',s:'Collaudo',d:'Verifiche funzionali e commissioning fino all\'allaccio alla rete: energia temporanea, illuminazione e accesso in quota sostengono le lavorazioni fino al completamento.',p:['ge','bat','torri','piattaforme']},
+{n:'Ripristino e smobilizzo',s:'Ripristino',d:'Si rimuovono gli apprestamenti temporanei e si sistema l\'area: viabilità, piazzole e vegetazione dove necessario.',p:['esc','minipale','tele']},
+{n:'O&M dell\'impianto',s:'O&M',d:'Per mantenere l\'impianto efficiente e la produzione al massimo: pulizia dei moduli, manutenzione del verde tra le file e accesso alle strutture rialzate.',p:['pulizia','verde','agri']}
+];
+const PR={
+moduli:{n:'Moduli ufficio e spogliatoio',f:'mod',r:'Uffici di cantiere, spogliatoi, guardiania e magazzino per tutta la durata dei lavori.',o:'Moduli coibentati con allestimento e arredi, accoppiabili per creare il campo base. Nell\'illustrazione: pannelli fotovoltaici sul tetto che alimentano i moduli, con l\'energia in eccesso accumulata nel Battery Pack.',sp:[['ELITE ufficio','6,055 × 2,435 × 2,96 m · 14,75 m² · 2.150 kg'],['STANDARD guardiania','2,435 × 2,435 × 2,96 m · 5,90 m²'],['STANDARD magazzino','2,991 × 2,438 m · 7,30 m²']],e:'Persone in picco, layout del campo base, allacciamenti, durata.',src:'pp. 7, 46'},
+sanitari:{n:'Moduli sanitari',f:'mod',r:'Servizi igienici e docce per le squadre, dimensionati sul numero di addetti.',o:'Moduli sanitari isolati, anche in versione con ambienti separati uomini e donne.',sp:[['WC','6 postazioni a tazza · 14,75 m² · 2.950 kg'],['Docce','6 postazioni · 14,75 m² · 2.950 kg'],['DELUXE','due ambienti separati uomini/donne · 4.500 kg']],e:'Addetti per turno, scarichi o serbatoi, frequenza di pulizia.',src:'p. 47'},
+ge:{n:'Gruppi elettrogeni',f:'pow',bu:'Alayan Rentals fino a 100 kVA · Alayan Power oltre 100 kVA',r:'Energia per campo base e lavorazioni prima dell\'allaccio, e per verifiche e commissioning.',o:'Gruppi insonorizzati con regolazione elettronica, con quadri, cavi, passacavi e cisterne. Fino a 100 kVA dal noleggio Alayan Rentals; oltre 100 kVA da Alayan Power, che segue anche progettazione, installazione e assistenza.',sp:[['Divisione','fino a 100 kVA: Alayan Rentals · oltre 100 kVA: Alayan Power'],['Gamma','da 2 a 1.000 kVA'],['33 kVA','24 kW · serbatoio 110 l'],['150 kVA','100 kW · serbatoio 590 l'],['500 kVA','400 kW · serbatoio 1.000 l'],['1.000 kVA','800 kW · 6.000 × 2.438 × 2.900 mm']],e:'Carichi e profilo dei consumi, autonomia, rifornimento, limiti di rumore.',src:'pp. 40, 44'},
+bat:{n:'Battery Pack BAT 90 LI',f:'pow',r:'Energia silenziosa e senza emissioni in sito: accumula l\'eccedenza dei pannelli sul tetto dei moduli e la restituisce al campo base quando serve; utile anche nei collaudi.',o:'Accumulo agli ioni di litio, da abbinare ai gruppi elettrogeni secondo il profilo di carico.',sp:[['Potenza di picco','90 kW'],['Energia utilizzabile','90 kWh'],['Batteria','Li-ion NMC'],['Peso','4.000 kg'],['Misure','2.000 × 1.195 × 1.960 mm']],e:'Profilo dei carichi, ore di autonomia, possibilità di ricarica.',src:'p. 43'},
+quadri:{n:'Distribuzione elettrica temporanea',f:'pow',r:'Porta l\'energia in sicurezza a moduli, attrezzature e aree di lavoro.',o:'Quadri di distribuzione, cavi monofase e trifase, passacavi e cisterne carburante a norma.',sp:[['Quadri','distribuzione per installazioni temporanee'],['Cavi','monofase e trifase'],['Cisterne','diverse capacità']],e:'Punti di prelievo, distanze, protezioni richieste.',src:'p. 44'},
+torri:{n:'Torri faro LED',f:'pow',r:'Illuminazione di accessi, piazzole e aree operative, fino al commissioning.',o:'Torri faro LED elettriche, diesel e ibride.',sp:[['LINKTOWER7','elettrica · 4 × 165 W · fari a 7 m'],['V EVO LED','diesel · 4 × 320 W · fari a 8 m'],['CUBE HYBRID','ibrida · 4 × 120 W · fari a 8,4 m']],e:'Superficie da illuminare, orari di lavoro, alimentazione.',src:'pp. 42–43'},
+anti:{n:'Anti-Intrusione PID360',f:'sec',r:'Protegge moduli, cavi e mezzi in un sito aperto e spesso isolato: chi entra nel raggio di rilevamento fa scattare luci ad alta intensità e l\'allarme in Centrale Operativa.',o:'Sopralluogo, progetto su misura, installazione e monitoraggio da remoto con Centrale Operativa 24/7.',sp:[['Rilevamento','360°, 12 sensori, fino a 12 m'],['Autonomia','a batteria, fino a 18 mesi'],['Allarme','LED ad alta intensità, antimanomissione'],['Centrale Operativa','24 ore su 24, 365 giorni'],['Opzione','vigilanza privata']],e:'Perimetro, accessi, durata, istituto di vigilanza.',src:'pp. 18–19'},
+esc:{n:'Miniescavatori ed escavatori',f:'mac',r:'Scavi per cavi e recinzioni, canalette dei cavidotti, sistemazioni finali.',o:'Miniescavatori ed escavatori cingolati con benne strette, da roccia, grigliate e attacco rapido.',sp:[['Mini cingolati','da 985 a 9.500 kg (CAT 300.9 – 309)'],['Profondità di scavo','fino a 4,65 m sui mini'],['Cingolati','313, 315, 318 · da 14,1 a 18,5 t'],['Attrezzature','benna stretta, trivelle, piantapali, trince']],e:'Profondità e larghezza degli scavi, terreno, spazi di manovra.',src:'pp. 20–23'},
+minipale:{n:'Minipale gommate e cingolate',f:'mac',r:'Movimentazione di ghiaia e materiali, livellamento e ripristino.',o:'Minipale con benne, forche e attrezzature per il verde.',sp:[['Gommate','S70 – 260 · capacità 343 – 1.225 kg'],['Cingolate','259 / 289 · capacità 921 – 1.207 kg'],['Opzioni','benne con salva lama o denti, forche']],e:'Portanza del terreno, materiali, accessori necessari.',src:'pp. 26–29'},
+rulli:{n:'Rulli compattatori',f:'mac',r:'Piste e piazzole stabili e livellate per i mezzi pesanti.',o:'Rulli e attrezzature di compattazione scelti in base al fondo.',sp:[['Monotamburo vibranti','5 t e 11 t · grandi superfici'],['Tandem','1,2 – 1,9 t · spazi ridotti'],['Tandem','3,3 – 3,9 t · aree più ampie'],['Vibrocostipatore','superfici molto piccole']],e:'Materiale, larghezze delle piste, requisiti di compattazione.',src:'p. 14; alayanrentals.com, approfondimento rulli'},
+verde:{n:'Trince e decespugliatori',f:'mac',r:'Rimozione della vegetazione prima dei lavori e manutenzione del verde tra le file in esercizio.',o:'Attrezzature per minipale ed escavatori, utili sia in preparazione del sito sia nelle attività periodiche di O&M.',sp:[['Trincia UML/SSL-150VT','larghezza 1.500 mm · diametro 3–20 cm'],['Decespugliatore PMM/SSL-175','larghezza 1.750 mm'],['Trince per escavatori','fino a 1.250 mm']],e:'Tipo di vegetazione, pendenze, distanze dalle strutture.',src:'pp. 22–23, 29'},
+battipalo:{n:'Battipalo cingolato con GPS',f:'mac',r:'Infissione dei pali delle strutture secondo le coordinate di progetto.',o:'Posizionamento automatico e allineamento verticale del martello grazie al GPS integrato; per installazioni leggere anche battipalo su escavatore.',sp:[['HD PRO 5M 1500J','5.075 kg · palo fino a 190 × 190 × 5.000 mm'],['FEX 6M 1500J','7.000 kg · palo fino a 190 × 190 × 6.000 mm'],['Alimentazione','diesel']],e:'Sezione e lunghezza dei pali, geologia, file da posare al giorno.',src:'pp. 24–25'},
+trivelle:{n:'Trivelle',f:'mac',r:'Perforazione su terreni rocciosi dove l\'infissione non è possibile.',o:'Trivelle da abbinare ai miniescavatori.',sp:[['A 7B','Ø 150 mm · su 301.7'],['A 14B','Ø 200 mm · su 303.5'],['A 19B','Ø 350 mm · su 305/306']],e:'Geologia, diametro e profondità dei fori, soluzione strutturale.',src:'pp. 14, 21'},
+benna:{n:'Benna miscelatrice',f:'mac',r:'Prepara in sito il calcestruzzo per i plinti di fondazione.',o:'Attrezzatura per la produzione del calcestruzzo direttamente sul fronte di lavoro.',sp:[],e:'Volumi di calcestruzzo, numero di plinti, mezzo portante.',src:'p. 14'},
+tele:{n:'Sollevatori telescopici',f:'mac',r:'Distribuzione di pali, strutture e pallet di moduli; carico degli apprestamenti allo smobilizzo.',o:'Telescopici fissi e rotativi con forche, ganci, benne, argani e falconi.',sp:[['Fissi','4 – 17 m · portata fino a 9 t'],['Elettrico','e-worker 5,25 m · 1,5 t'],['Rotativi','18 – 26 m · 4 – 6 t · radiocomando']],e:'Carichi e sbracci, terreno, diagrammi di portata.',src:'pp. 34–37'},
+carrelli:{n:'Carrelli elevatori fuoristrada',f:'mac',r:'Scarico dei camion e movimentazione dei pallet nelle aree di stoccaggio.',o:'Carrelli diesel omologati per la circolazione stradale.',sp:[['MH 25-4','2.500 kg · 3,3 m'],['M26-4','2.600 kg · 5,5 m'],['M50-4','5.000 kg · 3,7 m']],e:'Peso e misure dei pallet, percorsi, fondo.',src:'p. 38'},
+accessori:{n:'Forche, argani e accessori',f:'mac',r:'Adattano il telescopico alla lavorazione specifica.',o:'Forche, ganci fissi, benne, argani con radiocomando e falconi con argano (+3 m di sbraccio).',sp:[['Argani','trasformano il telescopico rotativo in autogru'],['Falconi','3 m di sbraccio in più per l\'argano']],e:'Compatibilità con il mezzo, carichi da movimentare.',src:'p. 37'},
+piattaforme:{n:'Piattaforme aeree',f:'mac',r:'Fissaggio dei moduli in quota e accesso per verifiche e manutenzioni.',o:'Piattaforma a pantografo cingolata diesel, ideale per cantieri all\'aperto e terreni sconnessi: stabilità e trazione elevate per lavorare in quota in sicurezza.',sp:[['Modello','BIBI 1090-BL EVO · cingolata scissor diesel'],['Altezza di lavoro','10,0 m'],['Altezza piattaforma','8,0 m'],['Portata','300 kg'],['Dimensioni piattaforma','1,80 × 1,30 m'],['Larghezza min/max','1,46 / 1,64 m'],['Peso','2.890 kg'],['Pendenza superabile','20°']],e:'Quota, pendenze e portanza del terreno, ostacoli tra le file.',src:'p. 14; scheda tecnica BIBI 1090-BL EVO su alayanrentals.com'},
+posacavi:{n:'Posacavi e avvolgicavi',f:'mac',r:'Posa ordinata dei cavi interrati lungo le canalette, anche su grandi superfici.',o:'Posacavi e avvolgicavi trainati per la gestione delle bobine.',sp:[],e:'Peso e misure delle bobine, lunghezza delle tratte.',src:'p. 14'},
+pulizia:{n:'Spazzole per la pulizia dei moduli',f:'mac',r:'Rimuovono sporco e residui per mantenere la produzione.',o:'Spazzole professionali a rullo montate su escavatore, sicure per la superficie dei pannelli. Nell\'illustrazione un rullo tipo Manta Solar.',sp:[['Abbinamento','escavatori da 40 q (4 t)'],['Rullo','rotore in lega leggera con settori in Carlite®'],['Lavaggio','3 barre con ugelli nebulizzatori'],['Assistenza','sensori a ultrasuoni per distanza e parallelismo']],e:'Geometria e altezza delle file, frequenza, disponibilità d\'acqua.',src:'pp. 13, 15; scheda Manta Solar (Uemme)'},
+agri:{n:'Piattaforme per l\'agrivoltaico',f:'mac',r:'Installazione e manutenzione dei moduli elevati senza danneggiare il terreno agricolo.',o:'Mezzi cingolati e piattaforme dedicate, con movimentazione mirata tra le file.',sp:[['Modello','BIBI 1090-BL EVO · cingolata scissor diesel'],['Altezza di lavoro','10,0 m'],['Altezza piattaforma','8,0 m'],['Portata','300 kg'],['Dimensioni piattaforma','1,80 × 1,30 m'],['Larghezza min/max','1,46 / 1,64 m'],['Peso','2.890 kg'],['Pendenza superabile','20°']],e:'Altezza delle strutture, larghezza tra le file, colture in atto.',src:'pp. 15, 17'},
+roof:{n:'Soluzioni per coperture',f:'mac',r:'Cantieri compatti su tetti e coperture.',o:'Piattaforme autocarrate e verticali, sollevamento dei materiali, energia temporanea continuativa.',sp:[],e:'Accessi, altezza dell\'edificio, portata della copertura.',src:'p. 17'}
+};
+const MEDIA={moduli:{u:`https://alayanrentals.com/it/prodotti/noleggio/costruzioni-modulari/`,t:`Costruzioni modulari`,i:`img/moduli.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},sanitari:{u:`https://alayanrentals.com/it/alayan-modular/`,t:`Alayan Modular`,i:`img/sanitari.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},ge:{u:`https://alayanrentals.com/it/prodotti/noleggio/generatori-compressori-e-torri-farro/`,t:`Generatori, compressori e torri faro`,i:`img/ge.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},bat:{u:`https://alayanrentals.com/it/power-temperature-control-solutions/`,t:`Alayan Power`,i:`img/bat.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},quadri:{u:`https://alayanrentals.com/it/power-temperature-control-solutions/`,t:`Alayan Power`,i:`img/quadri.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},torri:{u:`https://alayanrentals.com/it/prodotti/noleggio/generatori-compressori-e-torri-farro/`,t:`Generatori, compressori e torri faro`,i:`img/torri.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},anti:{u:`https://alayanrentals.com/it/anti-intrusione/`,t:`Anti-intrusione`,i:`img/anti.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},esc:{u:`https://alayanrentals.com/it/prodotti/noleggio/escavatori/`,t:`Escavatori`,i:`img/esc.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},minipale:{u:`https://alayanrentals.com/it/prodotti/noleggio/pale-e-terne/`,t:`Pale e terne`,i:`img/minipale.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},rulli:{u:`https://alayanrentals.com/it/approfondimento/come-scegliere-il-rullo-compattatore-ideale-per-il-tuo-progetto/`,t:`Come scegliere il rullo compattatore`,i:`img/rulli.jpg`,c:false,src:`Foto: Alayan`},verde:{u:`https://alayanrentals.com/it/prodotti/noleggio/manutenzione-del-verde/`,t:`Macchine manutenzione verde`,i:`img/verde.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},battipalo:{u:`https://alayanrentals.com/it/prodotti/noleggio/battipalo/`,t:`Battipalo`,i:`img/battipalo.jpg`,c:false,src:`Immagine: Alayan`},trivelle:{u:`https://alayanrentals.com/it/noleggio/trivelle/`,t:`Trivelle`,i:`img/trivelle.jpg`,c:true,src:`Immagine: Alayan`},benna:{u:`https://alayanrentals.com/it/noleggio/benne-miscelatrici-per-pale-e-terne/`,t:`Benne miscelatrici per pale e terne`,i:null,c:false,src:``},tele:{u:`https://alayanrentals.com/it/prodotti/noleggio/movimentazione-di-materiali/`,t:`Telescopici, carrelli e transpallet`,i:`img/tele.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},carrelli:{u:`https://alayanrentals.com/it/prodotti/noleggio/movimentazione-di-materiali/`,t:`Telescopici, carrelli e transpallet`,i:`img/carrelli.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},accessori:{u:`https://alayanrentals.com/it/prodotti/noleggio/movimentazione-di-materiali/`,t:`Telescopici, carrelli e transpallet`,i:`img/accessori.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},piattaforme:{u:`https://alayanrentals.com/it/noleggio/piattaforma-aerea-cingolata-scissor-diesel-10-m/`,t:`Piattaforma cingolata scissor diesel 10 m`,i:`img/piattaforme.jpg`,c:true,src:`Immagine: Alayan`},posacavi:{u:null,t:null,i:null,c:false,src:``},pulizia:{u:`https://alayanrentals.com/it/noleggio/spazzola-per-pulizia-pannelli-solari/`,t:`Spazzola per pulizia pannelli solari`,i:null,c:false,src:``},agri:{u:`https://alayanrentals.com/it/noleggio/piattaforma-aerea-cingolata-scissor-diesel-10-m/`,t:`Piattaforma aerea cingolata scissor diesel 10 m`,i:`img/agri.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`},roof:{u:`https://alayanrentals.com/it/prodotti/noleggio/piattaforme-aeree/piattaforme-autocarrate/`,t:`Piattaforme autocarrate`,i:`img/roof.jpg`,c:false,src:`Foto: brochure Alayan fotovoltaico`}};
+const CONT=['moduli','sanitari','ge','bat','quadri','torri','anti'];
+const phasesOf=id=>PH.map((p,i)=>p.p.includes(id)?i:-1).filter(i=>i>=0);
+let ph=0,type='terra',rock=false,cur=null,sel=[],timer=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('alayanpv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('alayanpv-'+k,JSON.stringify(v))}catch(e){}}};
+sel=store.get('sel',[]);if(!Array.isArray(sel))sel=[];sel=sel.filter(x=>x&&PR[x.id]&&Number.isInteger(x.ph));
+type=store.get('type','terra')==='agri'?'agri':'terra';
+
+/* ================= SCENA IN SEZIONE ================= */
+const K=26,GY=390,VW=1200,VH=480,VY=150,VHT=330,RX=[120,354,588,822,1056];
+const Y='url(#gY)',RD='url(#gR)',OR='url(#gO)',WT='url(#gW)',GL='url(#gG)',ST='url(#gS)',BK='#1e2123',DK='#34393d',YS='#9b7400',RS='#7e1711';
+const rad=d=>d*Math.PI/180,rot=(p,a)=>{const c=Math.cos(rad(a)),s=Math.sin(rad(a));return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]},add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ping=(t,p)=>{const u=(t%p)/p;return u<.5?ease(u*2):ease(2-u*2)};
+function kf(u,keys){for(let i=0;i<keys.length-1;i++){const[t0,v0]=keys[i],[t1,v1]=keys[i+1];if(u>=t0&&u<=t1){const e=ease((u-t0)/(t1-t0));return v0.map((v,j)=>lerp(v,v1[j],e))}}return keys[keys.length-1][1].slice()}
+const f1=n=>(+n).toFixed(1);
+const S=(id,a,v)=>{const e=document.getElementById(id);if(e)e.setAttribute(a,v)};
+const G=(id,x,pid,inner,flip=false,y=0,sc=1)=>`<g id="${id}" ${pid?`class="as" data-id="${pid}"`:''} transform="translate(${f1(x)},${GY+y}) scale(${flip?-sc:sc},${sc})">${inner}</g>`;
+const place=(id,x,flip=false,y=0,sc=1)=>S(id,'transform',`translate(${f1(x)},${f1(GY+y)}) scale(${flip?-sc:sc},${sc})`);
+
+const DEFS=`<defs>
+<linearGradient id="gY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c524"/><stop offset="1" stop-color="#d69c00"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93a2f"/><stop offset="1" stop-color="#a11f17"/></linearGradient>
+<linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28a2e"/><stop offset="1" stop-color="#c65f17"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfa"/><stop offset="1" stop-color="#d3d8db"/></linearGradient>
+<linearGradient id="gS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b0b5"/><stop offset="1" stop-color="#69737a"/></linearGradient>
+<linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4e2ea"/><stop offset="1" stop-color="#7f9cad"/></linearGradient>
+<linearGradient id="gPV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d72a0"/><stop offset=".6" stop-color="#1c4365"/><stop offset="1" stop-color="#142f48"/></linearGradient>
+<linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7c57"/><stop offset="1" stop-color="#7d6143"/></linearGradient>
+<linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97938b"/><stop offset="1" stop-color="#77746e"/></linearGradient>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8" stop-opacity=".55"/><stop offset="1" stop-color="#fff3b8" stop-opacity=".05"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#fff8d2" stop-opacity=".9"/><stop offset="1" stop-color="#fff8d2" stop-opacity="0"/></radialGradient>
+<pattern id="hx" width="10" height="7" patternUnits="userSpaceOnUse"><path d="M0,7 L10,0" stroke="#4e555a" stroke-width="2.2"/></pattern>
+<symbol id="lg" viewBox="0 0 280 69"><image href="data:image/png;base64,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" width="280" height="69"/></symbol><pattern id="rs" width="8" height="12" patternUnits="userSpaceOnUse"><rect width="8" height="12" fill="#b9c1c6"/><rect width="4" height="12" fill="#23476b"/></pattern><clipPath id="above"><rect x="0" y="0" width="1200" height="${GY}"/></clipPath>
+</defs>`;
+
+/* ---- componenti ---- */
+const wheel=(cx,r,id='')=>`<g transform="translate(${cx},${-r})"><circle r="${r}" fill="#1b1e20"/><circle r="${f1(r-1.3)}" fill="none" stroke="#2e3235" stroke-width="2.4" stroke-dasharray="2.4 2.4"/><circle r="${f1(r*.56)}" fill="#5c646b"/><g ${id?`id="${id}"`:''}><path d="M${f1(-r*.42)},0H${f1(r*.42)}M0,${f1(-r*.42)}V${f1(r*.42)}" stroke="#30363b" stroke-width="1.6"/></g><circle r="${f1(r*.17)}" fill="#30363b"/></g>`;
+const track=(x0,len,h)=>{let s=`<rect x="${x0}" y="${-h}" width="${len}" height="${h}" rx="${h/2}" fill="#17191b"/><rect x="${x0+2.5}" y="${-h+2.5}" width="${len-5}" height="${h-5}" rx="${(h-5)/2}" fill="#34393d"/>`;const n=Math.max(3,Math.round(len/13));for(let i=0;i<n;i++){const cx=x0+h/2+i*(len-h)/(n-1);s+=`<circle cx="${f1(cx)}" cy="${-h/2}" r="${f1(h*.26)}" fill="#50575c"/>`}return s+`<path d="M${x0+h/2},${-h+.8}H${x0+len-h/2}M${x0+h/2},-.8H${x0+len-h/2}" stroke="#0c0d0e" stroke-width="1.4" stroke-dasharray="2 2"/>`};
+const logo=(x,y,w,flip=false)=>{const u=`<use href="#lg" x="${x}" y="${y}" width="${w}" height="${f1(w*69/280)}"/>`;return flip?`<g transform="translate(${2*x+w},0) scale(-1,1)">${u}</g>`:u};
+function man(id,x,flip=false,y=0){return`<g id="${id}" transform="translate(${x},${GY+y})${flip?' scale(-1,1)':''}"><path id="${id}-l" d="M-1,-22L-2,0M1,-22L2,0" stroke="#2c3640" stroke-width="3.2" stroke-linecap="round"/><path d="M-1.5,-36L-4,-23M1.5,-36L5,-24" stroke="#ef7a1a" stroke-width="2.6" stroke-linecap="round"/><rect x="-4.2" y="-38" width="8.4" height="17" rx="2" fill="#ef7a1a"/><path d="M-4.2,-30H4.2M-4.2,-26H4.2" stroke="#e8ecee" stroke-width="1.1"/><circle cy="-42" r="3.6" fill="#d6b08a"/><path d="M-4.2,-43.2a4.2,4.2 0 0 1 8.4,0Z" fill="#fafafa"/><path d="M-5,-43.3H5.4" stroke="#fafafa" stroke-width="1.2"/></g>`}
+const legs=(id,s)=>S(id+'-l','d',`M-1,-22L${f1(-2-s*6)},0M1,-22L${f1(2+s*6)},0`);
+
+/* miniescavatore tipo CAT 303.5 (lungh. 4,85 m, h 2,48 m) */
+function exc(id,x,flip,tool,pid){
+ const tl=tool==='manta'?`<circle r="2.4" fill="${DK}"/><rect x="-3" y="0" width="6" height="8" fill="#3d4246"/><rect x="-38" y="6" width="76" height="3" fill="#59626a"/><path d="M-34,9V11M-17,9V11M0,9V11M17,9V11M34,9V11" stroke="#2a7ab8" stroke-width="1.6"/><rect x="-36" y="11" width="72" height="12" rx="6" fill="url(#rs)" stroke="#1d2a36" stroke-width=".8"/><rect x="-38" y="10" width="3" height="14" fill="${Y}"/><rect x="35" y="10" width="3" height="14" fill="${Y}"/>`:tool==='auger'?`<rect x="-2" y="0" width="4" height="9" fill="#3d4246"/><rect x="-5" y="9" width="10" height="42" fill="#9aa3a8"/><rect x="-5" y="9" width="10" height="42" fill="url(#hx)"/><path d="M-5,51L0,57L5,51Z" fill="#6a7277"/>`:tool==='narrow'?`<circle r="2.4" fill="${DK}"/><path d="M0,-3L3,10Q4,15 0,16L-4,13L-3,3Z" fill="#3d4246"/>`:`<circle r="2.4" fill="${DK}"/><path d="M0,-3L5,9Q7,15 1,17L-10,13L-7,3Z" fill="#3d4246"/><path d="M1,17L-10,13" stroke="#8d969c" stroke-width="1.4"/>`;
+ return G(id,x,pid,track(2,56,15)+`<path d="M58,-13L66,-14L67,-3L58,-2Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><rect x="16" y="-20" width="28" height="6" fill="${DK}"/><path d="M-7,-20Q-9,-35 3,-37L42,-37L48,-31L48,-20Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/>${logo(-5,-33,28,flip)}<path d="M12,-37L14,-65L37,-65L44,-51L44,-37Z" fill="${BK}"/><path d="M15.5,-39L17,-62L35,-62L41,-51L41,-39Z" fill="${GL}" opacity=".85"/><path d="M27,-62V-39" stroke="${BK}" stroke-width="1.4"/><line id="${id}-cb" stroke="#2a2e31" stroke-width="4" stroke-linecap="round"/><g id="${id}-boom"><path d="M-5,-5L26,-16L63,-9L63,1L27,-6L-5,5Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><circle r="3" fill="${DK}"/><line id="${id}-cs" stroke="#2a2e31" stroke-width="3" stroke-linecap="round"/><g id="${id}-stick"><path d="M-4,-4L38,-2.5L38,2.5L-4,4Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><circle r="2.6" fill="${DK}"/><g id="${id}-tool">${tl}</g></g></g>`,flip)}
+const BP=[46,-30],BT=[61,-4];
+function excTip(a1,a2){return add(add(BP,rot(BT,a1)),rot([37,0],a1+a2))}
+function ikExc(T,toolAbs){const Lb=Math.hypot(61,-4),ob=Math.atan2(-4,61),Ls=37;let dx=T[0]-BP[0],dy=T[1]-BP[1];let d=Math.hypot(dx,dy);d=cl(d,Math.abs(Lb-Ls)+1,Lb+Ls-1);const phi=Math.atan2(dy,dx);const al=Math.acos(cl((Lb*Lb+d*d-Ls*Ls)/(2*Lb*d),-1,1));const tb=phi-al;const E=[BP[0]+Lb*Math.cos(tb),BP[1]+Lb*Math.sin(tb)];const T2=[BP[0]+d*Math.cos(phi),BP[1]+d*Math.sin(phi)];const ts=Math.atan2(T2[1]-E[1],T2[0]-E[0]);const a1=(tb-ob)*57.2958,abs=ts*57.2958;return[a1,abs-a1,toolAbs-abs]}
+function poseExc(id,a1,a2,a3){S(id+'-boom','transform',`translate(46,-30) rotate(${f1(a1)})`);S(id+'-stick','transform',`translate(61,-4) rotate(${f1(a2)})`);S(id+'-tool','transform',`translate(37,0) rotate(${f1(a3)})`);
+ const c1=add(BP,rot([24,-7],a1));S(id+'-cb','x1',40);S(id+'-cb','y1',-21);S(id+'-cb','x2',f1(c1[0]));S(id+'-cb','y2',f1(c1[1]));
+ const c2=add(BT,rot([-9,-4],a2));S(id+'-cs','x1',30);S(id+'-cs','y1',-15);S(id+'-cs','x2',f1(c2[0]));S(id+'-cs','y2',f1(c2[1]))}
+const DIG=[[0,[-25,60,20]],[.25,[5,80,-10]],[.5,[8,115,70]],[.7,[-35,85,80]],[.85,[-30,60,-40]],[1,[-25,60,20]]];
+
+/* minipala cingolata tipo CAT 259/289 (lungh. 3,7 m, h 2,1 m) */
+function skid(id,x,flip,tool,pid){
+ const tl={bucket:`<path d="M0,-14L14,-14L18,1L14,4L0,4Z" fill="#3d4246"/><path d="M14,4L18,1" stroke="#9aa3a8" stroke-width="1.4"/>`,
+ forks:`<rect x="0" y="-18" width="3" height="22" fill="#3d4246"/><rect x="3" y="1" width="26" height="3" fill="#3d4246"/>`,
+ mulch:`<path d="M0,-15L26,-15L30,-4L28,4L0,4Z" fill="#7f888e"/><rect x="2" y="-12" width="22" height="3" fill="#e60026"/><g id="${id}-rot" transform="translate(15,-2)"><circle r="6.5" fill="#3d4246"/><path d="M-6,0H6M0,-6V6" stroke="#9aa3a8" stroke-width="1.5"/></g>`,
+ mixer:`<path d="M0,-20L20,-20Q31,-10 20,1L0,1Z" fill="#9aa0a3" stroke="#6b7378"/><g id="${id}-rot" transform="translate(13,-9)"><circle r="6" fill="#7b8388"/><path d="M-5,0H5M0,-5V5" stroke="#4b5257" stroke-width="1.5"/></g>`,
+ brush:`<rect x="0" y="-16" width="4" height="20" fill="#3d4246"/>`}[tool];
+ return G(id,x,pid,track(-2,48,12)+`<rect x="-5" y="-19" width="52" height="8" fill="#2a2d30"/><path d="M-5,-18L-5,-43Q-5,-49 1,-49L13,-49L13,-18Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/>${logo(-5,-40,18,flip)}<path d="M13,-17L13,-56L40,-56L45,-50L45,-17Z" fill="${BK}"/><path d="M16,-20L16,-53L38,-53L42,-48L42,-20Z" fill="${GL}" opacity=".8"/><path d="M16,-36H42" stroke="${BK}"/><line id="${id}-cy" stroke="#2a2e31" stroke-width="3.5" stroke-linecap="round"/><g id="${id}-arm"><path d="M-3,-4L30,-8L48,6L50,30L43,33L40,10L27,1L-3,4Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><circle r="2.6" fill="${DK}"/><g id="${id}-tool">${tl}</g></g>`,flip)}
+const AP=[4,-44];
+function poseSkid(id,b,c=0){S(id+'-arm','transform',`translate(4,-44) rotate(${f1(b)})`);S(id+'-tool','transform',`translate(47,32) rotate(${f1(c)})`);const p=add(AP,rot([26,1],b));S(id+'-cy','x1',10);S(id+'-cy','y1',-17);S(id+'-cy','x2',f1(p[0]));S(id+'-cy','y2',f1(p[1]))}
+const skidTool=b=>add(AP,rot([47,32],b));
+
+/* rullo monotamburo vibrante 5 t (tamburo Ø 1 m circa) */
+function roller(id,x,pid){return G(id,x,pid,wheel(16,11)+`<path d="M0,-14L0,-38L6,-44L44,-44L48,-36L48,-14Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><path d="M6,-40H20M6,-36H20M6,-32H20" stroke="#b88600"/>${logo(18,-38,26)}<path d="M22,-44V-75M46,-44V-75" stroke="${BK}" stroke-width="3"/><rect x="18" y="-78" width="32" height="4" fill="${BK}"/><rect x="28" y="-56" width="9" height="12" rx="1.5" fill="${DK}"/><path d="M40,-46L44,-56" stroke="${BK}" stroke-width="2"/><rect x="47" y="-30" width="9" height="10" fill="${DK}"/><path d="M54,-34L92,-34L97,-26L97,-12L89,-12L89,-26L61,-26L61,-12L54,-12Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><g id="${id}-dg" transform="translate(75,-13)"><g id="${id}-d1"><circle r="13" fill="#555c61" stroke="#2a2e31" stroke-width="1.6"/><path d="M-12,0H12M0,-12V12M-8.5,-8.5L8.5,8.5M-8.5,8.5L8.5,-8.5" stroke="#3a3f43" stroke-width="1"/><circle r="3.2" fill="#2a2e31"/></g></g>`)}
+/* battipalo cingolato tipo FEX 6M (lungh. 3 m, palo fino a 6 m) */
+function piler(id,x,pid){return G(id,x,pid,track(0,62,14)+`<rect x="4" y="-20" width="50" height="6" fill="#2a2d30"/><path d="M-2,-19L-2,-42L6,-48L46,-48L52,-40L52,-19Z" fill="${Y}" stroke="${YS}" stroke-width=".6"/><path d="M6,-44H44" stroke="#c99a00"/>${logo(3,-42,34)}<path d="M50,-36L64,-40L64,-22L50,-20Z" fill="${DK}"/><rect x="63" y="-200" width="10" height="186" fill="${Y}" stroke="${YS}" stroke-width=".6"/><rect x="72.5" y="-198" width="2.5" height="182" fill="${DK}"/><rect x="61" y="-204" width="14" height="5" fill="${DK}"/><path d="M68,-204V-212" stroke="${DK}" stroke-width="1.2"/><ellipse cx="68" cy="-214" rx="5" ry="3" fill="#f3f4f4" stroke="${DK}" stroke-width=".8"/><path id="${id}-gps" d="M60,-222a9,9 0 0 1 16,0M56,-227a14,14 0 0 1 24,0" fill="none" stroke="#2a7ab8" stroke-width="1.2"/><path id="${id}-hose" fill="none" stroke="${BK}" stroke-width="2"/><rect id="${id}-pile" x="66.5" width="5" height="117" fill="${ST}"/><g id="${id}-ham"><rect x="59" y="-36" width="20" height="36" rx="1.5" fill="#3d4246"/><rect x="59" y="-27" width="20" height="5" fill="${Y}"/><rect x="62" y="-2" width="14" height="4" fill="#2a2d30"/></g>`)}
+
+/* sollevatore telescopico 13 m (lungh. 5,86 m, h 2,42 m) */
+function tele(id,x,flip,load,pid){
+ const ld=load==='pv'?`<rect x="0" y="-18" width="4" height="26" fill="#2a2e31"/><rect x="4" y="6" width="34" height="3" fill="#2a2e31"/><rect x="5" y="2" width="32" height="4" fill="#a07a4a"/><rect x="5" y="-20" width="32" height="22" fill="#1d3d58"/><path d="M5,-14H37M5,-8H37M5,-2H37" stroke="#6f93ad" stroke-width=".7"/>`
+  :`<rect x="0" y="-6" width="5" height="14" fill="#2a2e31"/><path d="M3,8V26" stroke="#2a2e31" stroke-width="2"/><path d="M3,26L-26,46M3,26L32,46" stroke="#c98a12" stroke-width="1.4"/><g transform="translate(-29,46)">${miniOffice()}</g>`;
+ return G(id,x,pid,wheel(30,15)+wheel(124,15)+`<path d="M2,-17L2,-36L10,-40L150,-40L154,-28L150,-17Z" fill="${RD}" stroke="${RS}" stroke-width=".6"/><rect x="6" y="-50" width="52" height="12" rx="2" fill="${RD}"/><path d="M10,-46H52" stroke="${RS}"/><path d="M68,-38L68,-78L96,-78L102,-66L102,-38Z" fill="${BK}"/><path d="M71,-41L71,-75L94,-75L99,-65L99,-41Z" fill="${GL}" opacity=".8"/>${logo(106,-37,40,flip)}<line id="${id}-cy" stroke="#2a2e31" stroke-width="5" stroke-linecap="round"/><g id="${id}-boom"><g id="${id}-ext"><rect x="40" y="-6" width="82" height="12" fill="#2f3438"/><g id="${id}-car">${ld}</g></g><rect x="-6" y="-8" width="104" height="16" rx="2" fill="${RD}" stroke="${RS}" stroke-width=".6"/><rect x="-6" y="-8" width="104" height="3" fill="${RS}"/><circle r="4" fill="${DK}"/></g>`,flip)}
+const TB=[10,-52];
+function poseTele(id,a,ext){S(id+'-boom','transform',`translate(10,-52) rotate(${f1(a)})`);S(id+'-ext','transform',`translate(${f1(ext)},0)`);S(id+'-car','transform',`translate(122,0) rotate(${f1(-a)})`);const p=add(TB,rot([46,7],a));S(id+'-cy','x1',48);S(id+'-cy','y1',-38);S(id+'-cy','x2',f1(p[0]));S(id+'-cy','y2',f1(p[1]))}
+const teleHead=(a,ext)=>add(TB,rot([122+ext,0],a));
+
+/* carrello fuoristrada tipo MH 25-4 (lungh. 2,95 m, h 2,3 m) */
+function fork(id,x,pid){return G(id,x,pid,wheel(16,11)+wheel(54,14)+`<path d="M0,-12L0,-30L8,-36L56,-36L62,-26L62,-12Z" fill="${RD}" stroke="${RS}" stroke-width=".6"/><path d="M18,-36V-64H50V-36" fill="none" stroke="${BK}" stroke-width="3"/><rect x="16" y="-67" width="36" height="4" fill="${BK}"/><rect x="28" y="-48" width="10" height="12" fill="${DK}"/>${logo(30,-31,28)}<rect x="64" y="-72" width="4" height="64" fill="#2f3438"/><rect x="68" y="-68" width="2" height="60" fill="#4a5054"/><g id="${id}-car"><rect x="69" y="-22" width="3" height="20" fill="#2a2e31"/><rect x="72" y="-4" width="28" height="3" fill="#2a2e31"/><rect x="72" y="-8" width="28" height="4" fill="#a07a4a"/><rect x="72" y="-30" width="28" height="22" fill="#1d3d58"/><path d="M72,-23H100M72,-16H100" stroke="#6f93ad" stroke-width=".7"/></g>`)}
+
+/* piattaforma a pantografo diesel 12 m (lungh. 3,6 m) */
+function scis(id,x,trk,pid){return G(id,x,pid,(trk?track(0,96,14):wheel(18,10)+wheel(78,10))+`<rect x="0" y="-26" width="96" height="13" rx="2" fill="${OR}" stroke="#8a4512" stroke-width=".6"/>${logo(6,-25,32)}<path id="${id}-sc" fill="none" stroke="#454c51" stroke-width="3"/><g id="${id}-pl"><rect x="-4" y="-6" width="104" height="6" fill="${OR}"/><path d="M-4,-6V-30M30,-6V-30M64,-6V-30M100,-6V-30M-4,-30H100M-4,-18H100" stroke="#c65f17" stroke-width="2" fill="none"/><g transform="translate(46,${-GY-6})">${man(id+'-w',0)}</g></g>`)}
+function poseScis(id,h){let d='';for(let k=0;k<3;k++){const a=-26-k*h/3,b=-26-(k+1)*h/3;d+=`M10,${f1(a)}L86,${f1(b)}M86,${f1(a)}L10,${f1(b)}`}S(id+'-sc','d',d);S(id+'-pl','transform',`translate(0,${f1(-26-h)})`)}
+
+/* rimorchio posacavi con bobina */
+function trailer(id,x,pid){return G(id,x,pid,wheel(36,10)+`<path d="M0,-20H74V-16H0Z" fill="${DK}"/><path d="M0,-18L-24,-12" stroke="${DK}" stroke-width="3"/><path d="M20,-20L30,-40M54,-20L44,-40" stroke="${DK}" stroke-width="3"/><g id="${id}-reel" transform="translate(37,-44)"><circle r="27" fill="#9b7448" stroke="#5e4329" stroke-width="2"/><circle r="19" fill="#26292b"/><path d="M-19,0H19M0,-19V19" stroke="#3a3e41" stroke-width="1.2"/><circle r="5" fill="#5e4329"/></g>`)}
+
+/* gruppo elettrogeno 150 kVA (4,07 × 2,13 m) e accessori */
+function genset(id,x,pid,s=1){let l='';for(let i=0;i<7;i++)l+=`M8,${-48+i*5}H28M80,${-48+i*5}H98`;return G(id,x,pid,`<g transform="scale(${s})"><rect x="0" y="-6" width="106" height="6" fill="#2a2d30"/><rect x="2" y="-56" width="102" height="50" rx="2" fill="${WT}" stroke="#aeb5b9" stroke-width=".8"/><path d="${l}" stroke="#7c858a" stroke-width="1.2"/><rect x="2" y="-14" width="102" height="3" fill="#e60026"/><text x="54" y="-33" font-size="7.5" font-weight="700" fill="#1e2123" text-anchor="middle" font-family="Barlow,sans-serif">#RentYourPower</text>${logo(32,-29,44)}<rect x="16" y="-62" width="5" height="6" fill="${DK}"/><rect id="${id}-led" x="84" y="-20" width="8" height="3" fill="#2e8b57"/></g>`)}
+function battery(id,x,pid){return G(id,x,pid,`<rect x="0" y="-51" width="52" height="51" rx="2" fill="${WT}" stroke="#aeb5b9" stroke-width=".8"/><path d="M6,-36H46M6,-31H46M6,-26H46" stroke="#7c858a"/><rect id="${id}-led" x="6" y="-45" width="8" height="3" fill="#2e8b57"/><rect x="20" y="-47" width="26" height="7" rx="1" fill="#2a2e31"/><rect id="${id}-soc" x="21.5" y="-45.5" width="12" height="4" fill="#5fcf5a"/>${logo(10,-17,32)}`)}
+function quadro(id,x,pid){return G(id,x,pid,`<rect x="-1" y="-34" width="2" height="34" fill="${DK}"/><rect x="-10" y="-54" width="20" height="24" rx="1.5" fill="#d7dbdd" stroke="#8d969c"/><rect x="-7" y="-50" width="14" height="4" fill="#e60026"/>`)}
+function ltower(id,x,pid){let lamps='';for(let i=0;i<4;i++)lamps+=`<rect class="lamp" x="${-24+i*12.5}" y="-12" width="10" height="10" rx="1" fill="#cfd5d8" stroke="${DK}" stroke-width=".8"/>`;
+ return G(id,x,pid,wheel(34,8)+`<path d="M2,-12L-18,-8" stroke="${DK}" stroke-width="2.5"/><rect x="4" y="-46" width="58" height="34" rx="2" fill="${WT}" stroke="#aeb5b9"/><path d="M10,-40H22M10,-36H22M10,-32H22M10,-28H22" stroke="#7c858a"/>${logo(27,-27,32)}<path d="M4,-12L-2,0M62,-12L68,0" stroke="${DK}" stroke-width="2"/><rect id="${id}-mast" x="31" width="4" fill="#9aa3a8"/><g id="${id}-head"><rect x="-24" y="-2" width="48" height="3" fill="${DK}"/>${lamps}</g>`)}
+function poseTower(id,h){S(id+'-mast','y',f1(-h));S(id+'-mast','height',f1(h-46));S(id+'-head','transform',`translate(33,${f1(-h)})`)}
+function pidT(id,x,pid){return G(id,x,pid,`<path d="M0,-16L-11,0M0,-16L11,0M0,-16L2,0" stroke="${DK}" stroke-width="1.6" fill="none"/><rect x="-2" y="-22" width="4" height="8" fill="${DK}"/><rect x="-9" y="-40" width="18" height="19" rx="2.5" fill="#1f5fa8" stroke="#123c6d"/><path d="M-11,-41L11,-45L11,-43L-11,-39Z" fill="#1c2f4a"/><circle cx="0" cy="-35" r="1.8" fill="#0d1622"/><rect id="${id}-led" x="-6" y="-31" width="12" height="5" rx="1" fill="#d9e6f3"/><rect x="-9" y="-23" width="18" height="2" fill="#123c6d"/>`)}
+function thief(id,x){return`<g id="${id}" transform="translate(${x},${GY})"><path id="${id}-l" d="M-1,-21L-2,0M1,-21L2,0" stroke="#15171a" stroke-width="3.2" stroke-linecap="round"/><path d="M-1.5,-35L-5,-24M1.5,-35L5,-25" stroke="#2a2d31" stroke-width="2.6" stroke-linecap="round"/><rect x="-4.3" y="-37" width="8.6" height="17" rx="2" fill="#2a2d31"/><ellipse cx="-6" cy="-33" rx="5" ry="6" fill="#6b5a43"/><circle cy="-41" r="3.6" fill="#c9a07c"/><path d="M-3.8,-42.5a3.8,3.8 0 0 1 7.6,0V-41H-3.8Z" fill="#111"/><rect x="-3.6" y="-41.5" width="7.2" height="2.2" fill="#111"/></g>`}
+function moduleBox(w,san,id=''){let s=`<rect x="0" y="-6" width="${w}" height="6" fill="#4b5257"/><rect x="0" y="-71" width="${w}" height="65" fill="${WT}"/>`;for(let i=8;i<w-4;i+=7)s+=`<path d="M${i},-70V-7" stroke="#d3d8db" stroke-width=".8"/>`;
+ s+=`<rect x="0" y="-77" width="${w}" height="7" fill="#5f686e"/><rect x="0" y="-77" width="4" height="77" fill="#5f686e"/><rect x="${w-4}" y="-77" width="4" height="77" fill="#5f686e"/>`;
+s+=w<80?logo(w-28,-68,22):logo(w-52,-68,44);
+ if(w>=80){for(let i=0;i<3;i++){const x0=8+i*49;s+=`<path d="M${x0+4},-77L${x0+4},-82M${x0+40},-77L${x0+40},-88" stroke="#7d868c" stroke-width="1.6"/><path d="M${x0},-80L${x0+44},-80L${x0+50},-92L${x0+6},-92Z" fill="url(#gPV)" stroke="#c3ccd1" stroke-width=".8"/><path d="M${x0+11},-80l6,-12M${x0+22},-80l6,-12M${x0+33},-80l6,-12M${x0+3},-86H${x0+47}" stroke="#6f9cbe" stroke-width=".6"/><path class="glint" d="M${x0+8},-81L${x0+18},-81L${x0+23},-91L${x0+13},-91Z" fill="#fff" opacity="0"/>`}
+  s+=`<path class="sflow" d="M${w-10},-80V-60" stroke="#7fd36b" stroke-width="1.6" stroke-dasharray="3 5" fill="none"/>`}
+ if(w<80)return s+`<rect x="34" y="-58" width="20" height="52" fill="#6d777d"/><rect x="10" y="-54" width="18" height="18" fill="${GL}" stroke="#4b5257" stroke-width="1.4"/>`;
+ if(san){for(const wx of [16,40])s+=`<rect x="${wx}" y="-62" width="14" height="7" fill="#9db7c7" stroke="#4b5257" stroke-width="1.2"/>`;s+=`<rect x="66" y="-56" width="24" height="50" fill="#16232d"/><g ${id?`id="${id}-door"`:''} transform="translate(66,0)"><rect x="0" y="-56" width="24" height="50" fill="#2d6ea3" stroke="#1f4f78" stroke-width=".8"/><rect x="4" y="-50" width="16" height="10" rx="1" fill="#fff"/><text x="12" y="-42.2" font-size="8" font-weight="700" text-anchor="middle" fill="#2d6ea3" font-family="Barlow,sans-serif">WC</text><circle cx="20" cy="-30" r="1.3" fill="#dfe6ea"/></g>`}
+ else{for(const wx of [18,106])s+=`<rect x="${wx}" y="-56" width="32" height="24" fill="${GL}" stroke="#4b5257" stroke-width="1.6"/><path d="M${wx+16},-56V-32" stroke="#4b5257"/>`;s+=`<rect x="64" y="-58" width="24" height="52" fill="#6d777d"/><circle cx="83" cy="-32" r="1.3" fill="#ddd"/>`}
+ return s+`<rect x="58" y="-6" width="36" height="4" fill="#8a9399"/>`}
+const miniOffice=()=>`<g transform="translate(0,77)">${moduleBox(63,false)}</g>`;
+const office=(id,x,san,pid)=>G(id,x,pid,moduleBox(157,san,id));
+function cabina(id,x,lit){return G(id,x,'',`<rect x="0" y="-73" width="169" height="73" fill="#cfcbc2"/><rect x="-3" y="-78" width="175" height="6" fill="#a9a59c"/><rect x="18" y="-60" width="30" height="58" fill="${lit?'#ffd770':'#7d878d'}"/><rect x="62" y="-60" width="30" height="58" fill="#7d878d"/><path d="M110,-56H150M110,-51H150M110,-46H150M110,-41H150" stroke="#8f8b82" stroke-width="1.6"/><path d="M128,-22l6,-10l6,10z" fill="#f2c200" stroke="#1e2123" stroke-width=".8"/>`)}
+function shrub(x,s,id){return`<g ${id?`id="${id}"`:''} transform="translate(${f1(x)},${GY}) scale(${f1(s)})"><path d="M-14,0C-16,-9 -9,-15 -3,-12C-1,-19 9,-19 10,-11C17,-12 18,-3 14,0Z" fill="#5f7d4a"/><path d="M-8,0C-9,-6 -3,-10 1,-8C4,-12 10,-9 9,-3L8,0Z" fill="#7a9661"/></g>`}
+function tuft(x,h=1,c='#6a8a4c'){return`<path d="M${f1(x)},${GY}l-2,${f1(-6*h)}M${f1(x+1)},${GY}l1,${f1(-8*h)}M${f1(x+2)},${GY}l3,${f1(-5*h)}" stroke="${c}" stroke-width="1.3"/>`}
+function crop(x,L){return`<path d="M${x},${GY}V${GY-16}M${x},${GY-6}l-6,-5M${x},${GY-10}l6,-5M${x},${GY-14}l-5,-4" stroke="#5e8a3c" stroke-width="1.6" fill="none"/>`}
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+
+/* tavola fotovoltaica in sezione: palo, traverso, moduli */
+function tableS(cx,st,L,rk){let u='',a='';const top=GY-45-L;
+ u+=`<rect x="${cx-2.5}" y="${GY}" width="5" height="47" fill="#7d868c"/>`;
+ if(rk)u=`<rect x="${cx-10}" y="${GY}" width="20" height="34" fill="#bdb9ae" stroke="#9a968c"/>`+u;
+ a+=`<rect x="${cx-2.5}" y="${top}" width="5" height="${45+L}" fill="${ST}"/>`;
+ if(rk)a+=`<rect x="${cx-8}" y="${GY-4}" width="16" height="4" fill="#bdb9ae"/>`;
+ if(st!=='pile'){const lx=cx+52,ly=GY-21-L,ux=cx-52,uy=GY-70-L;
+  a+=`<path d="M${lx},${ly}L${ux},${uy}" stroke="#7d868c" stroke-width="3.2"/><path d="M${cx},${top+6}L${cx+30},${GY-35-L}M${cx},${top+6}L${cx-30},${GY-58-L}" stroke="#8e979d" stroke-width="1.6"/>`;
+  for(const f of [.15,.5,.85])a+=`<rect x="${f1(lerp(lx,ux,f)-2)}" y="${f1(lerp(ly,uy,f)-5)}" width="4" height="4" fill="#6b7479"/>`}
+ const seg=(f0,f2,id='')=>{const x0=lerp(cx+55,cx-55,f0),y0=lerp(GY-24-L,GY-75-L,f0),x2=lerp(cx+55,cx-55,f2),y2=lerp(GY-24-L,GY-75-L,f2),dx=8,dy=-10;
+  let c='';for(let k=1;k<6;k++){const xx=lerp(x0,x2,k/6),yy=lerp(y0,y2,k/6)-4;c+=`M${f1(xx)},${f1(yy)}l${dx},${dy}`}
+  const mx0=x0+dx/2,my0=y0-4+dy/2,mx2=x2+dx/2,my2=y2-4+dy/2;c+=`M${f1(mx0)},${f1(my0)}L${f1(mx2)},${f1(my2)}`;
+  return`<g ${id?`id="${id}"`:''}><path d="M${f1(x0)},${f1(y0)}L${f1(x2)},${f1(y2)}L${f1(x2)},${f1(y2-4)}L${f1(x0)},${f1(y0-4)}Z" fill="#9aa3a8"/><path d="M${f1(x0)},${f1(y0-4)}L${f1(x2)},${f1(y2-4)}l${dx},${dy}L${f1(x0+dx)},${f1(y0-4+dy)}Z" fill="url(#gPV)" stroke="#c3ccd1" stroke-width=".8"/><path d="${c}" stroke="#6f9cbe" stroke-width=".6" opacity=".8"/></g>`};
+ if(st==='mod')a+=seg(0,.495)+seg(.505,1);
+ if(st==='half')a+=seg(.505,1)+seg(0,.495,'newmod');
+ return[u,a]}
+const surfY=(cx,L,f)=>[lerp(cx+55,cx-55,f),lerp(GY-24-L,GY-75-L,f)-5];
+
+/* sfondo: colline, filari lontani, campo base lontano */
+function far(p,dusk){let s=`<path d="M0,316C140,286 260,304 380,292C520,278 640,300 760,288C900,274 1040,296 1200,284V330H0Z" fill="${dusk?'#56607a':'#b8c6bd'}"/><path d="M0,326C180,306 300,322 460,312C620,302 780,322 940,310C1060,302 1140,312 1200,308V340H0Z" fill="${dusk?'#4a5469':'#a5b7a6'}"/>`;
+ const R=rnd(3);for(let i=0;i<46;i++){const x=R()*1200,h=10+R()*14;s+=`<ellipse cx="${f1(x)}" cy="${f1(330-h/2)}" rx="${f1(3+R()*4)}" ry="${f1(h/2)}" fill="${dusk?'#3d4659':'#8ea08f'}"/>`}
+ s+=`<rect x="0" y="328" width="1200" height="${GY-328}" fill="${dusk?'#5d5a52':p<=2?'#b9bd94':p===8?'#a9bb8a':'#c4b896'}"/>`;
+ if(p>=4){for(let r=0;r<3;r++){const y=338+r*15,sc=.22+r*.12,step=70+r*30;for(let x=-20+r*17;x<1220;x+=step)s+=`<path d="M${f1(x)},${f1(y)}L${f1(x+90*sc)},${f1(y-28*sc)}L${f1(x+90*sc)},${f1(y-28*sc-3)}L${f1(x)},${f1(y-3)}Z" fill="${dusk?'#2e3e58':'#3f5f7c'}" opacity="${.35+r*.2}"/>`}}
+ if(p>=2&&p<=6)s+=`<g class="as" data-id="moduli" transform="translate(930,352) scale(.36)"><g transform="translate(0,0)">${moduleBox(157,false)}</g><g transform="translate(165,0)">${moduleBox(157,true)}</g></g>`;
+ return s}
+function section(rockOn){let s=`<rect x="0" y="${GY}" width="1200" height="${VH-GY}" fill="url(#${rockOn?'gRock':'gSoil'})"/><rect x="0" y="${GY}" width="1200" height="${rockOn?5:12}" fill="#5e4631"/>`;
+ const R=rnd(11);if(rockOn){for(let i=0;i<20;i++){const x=R()*1200,y=GY+14+R()*70;s+=`<path d="M${f1(x)},${f1(y)}l${f1(14+R()*20)},${f1(R()*10-5)}l${f1(10+R()*14)},${f1(R()*12-4)}" stroke="#66635d" stroke-width="1.2" fill="none"/>`}}
+ else{for(let i=0;i<2;i++)s+=`<path d="M0,${GY+32+i*32}C200,${GY+26+i*32} 400,${GY+38+i*32} 600,${GY+31+i*32}S1000,${GY+27+i*32} 1200,${GY+34+i*32}" stroke="#6f5640" stroke-width="1" opacity=".35" fill="none"/>`;for(let i=0;i<70;i++)s+=`<circle cx="${f1(R()*1200)}" cy="${f1(GY+16+R()*72)}" r="${f1(.8+R()*1.6)}" fill="#6f5640" opacity=".45"/>`}
+ return s+`<g fill="#fff" font-family="Barlow,sans-serif" font-size="12"><text x="14" y="${VH-12}" opacity=".85">Sezione del terreno</text><path d="M1056,${VH-24}H1186M1056,${VH-29}V${VH-19}M1121,${VH-27}V${VH-21}M1186,${VH-29}V${VH-19}" stroke="#fff" stroke-width="1.5"/><text x="1121" y="${VH-8}" text-anchor="middle" opacity=".9">5 m</text></g>`}
+const gravel=(a,b)=>`<rect x="${a}" y="${GY-5}" width="${b-a}" height="5" fill="#cbc4b4"/><path d="M${a},${GY-5}H${b}" stroke="#a9a293" stroke-dasharray="2 3"/>`;
+
+const lamps=(id,t)=>document.querySelectorAll('#'+id+'-head .lamp').forEach((l,i)=>l.setAttribute('fill',t>i*.25?'#fff6c8':'#cfd5d8'));
+function puffs(gid,x,y,t){let d='';for(let i=0;i<4;i++){const v=(t*.7+i/4)%1;d+=`<circle cx="${f1(x+v*10+Math.sin(v*6+i)*2)}" cy="${f1(y-v*34)}" r="${f1(2.5+v*7)}" fill="#9aa1a6" opacity="${f1(.5*(1-v))}"/>`}const e=document.getElementById(gid);if(e)e.innerHTML=d}
+const flow=t=>document.querySelectorAll('#svg .flow').forEach(e=>e.setAttribute('stroke-dashoffset',f1(-t*24)));
+const solar=t=>{document.querySelectorAll('#svg .sflow').forEach(e=>e.setAttribute('stroke-dashoffset',f1(-t*20)));document.querySelectorAll('#svg .glint').forEach((g,i)=>{const v=((t*.35+i*.06)%1);g.setAttribute('opacity',f1(Math.max(0,Math.sin(v*Math.PI))*.35));g.setAttribute('transform',`translate(${f1(v*26-8)},0)`)})};
+/* ---- costruzione delle fasi ---- */
+let ticks=[],pinDefs=[],sceneKey='',t0=0,visible=true,raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function build(){
+ const p=ph+1,agri=type==='agri',L=agri?62:0,rk=rock&&p===3,dusk=p===6;
+ let under='',surf='',obj='',fx='';ticks=[];pinDefs=[];
+ const ANCH={1:{moduli:'of',sanitari:'sa',ge:'gs',quadri:'qd',bat:'bt',torri:'lt-head',anti:'pb'},2:{verde:'mu',esc:'ex',minipale:'ml',rulli:'rl'},3:{battipalo:'pd',trivelle:'ex',benna:'mx'},4:{tele:'te',accessori:'te-car',carrelli:'fk',piattaforme:'sc'},5:{esc:'ex',posacavi:'tr'},6:{ge:'gs',bat:'bt',torri:'lb-head',piattaforme:'sc'},7:{tele:'te',esc:'ex',minipale:'ml'},8:{pulizia:'cl-tool',verde:'mw',agri:'sc'}};
+ const pin=(id)=>pinDefs.push({id,el:ANCH[p][id],top:null,y:null});
+ const rows=(list)=>{for(const[cx,st]of list){const[u,a]=tableS(cx,st,L,rock&&(p===3||p===4)&&st!=='none');under+=u;obj+=a}};
+ const sky=dusk?['#33405f','#d48f63']:['#d7e4ea','#f2f0ea'];
+ let head=`${DEFS}<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><rect y="${VY}" width="1200" height="${GY-VY}" fill="url(#sky)"/>${far(p,dusk)}${section(rk)}`;
+ const R=rnd(5+p);
+ if(p===1){
+  const PX=210,RG=190;
+  const sh=[];for(let i=0;i<18;i++){const x=10+R()*300;sh.push(x)}surf+=sh.map(x=>shrub(x,.7+R()*.6)).join('');for(let x=6;x<330;x+=9)surf+=tuft(x,.8+R()*.5);
+  if(agri)for(let x=24;x<320;x+=34)surf+=crop(x);
+  surf+=gravel(340,1196);
+  obj+=pidT('pb',PX,'anti')+office('of',370,false,'moduli')+office('sa',575,true,'sanitari')+battery('bt',746,'bat')+genset('gs',846,'ge')+quadro('qd',996,'quadri')+ltower('lt',1096,'torri');
+  const sol=`M523,${GY-86}C540,${GY-100} 560,${GY-100} 580,${GY-86}M726,${GY-86}C744,${GY-96} 758,${GY-80} 762,${GY-51}`;surf+=`<path d="${sol}" stroke="#1e2123" stroke-width="2" fill="none"/>`;fx+=`<path class="sflow" d="${sol}" stroke="#7fd36b" stroke-width="1.6" stroke-dasharray="3 5" fill="none"/>`;
+  const cab=`M952,${GY-2}Q974,${GY} 992,${GY-2}`;surf+=`<path d="${cab}" stroke="#1e2123" stroke-width="2.2" fill="none"/><path class="flow" d="${cab}" stroke="#ffd24a" stroke-width="1.3" stroke-dasharray="3 9" fill="none"/>`;
+  obj+=man('w1',960)+man('w2',350)+man('w3',470)+thief('th',-40);
+  fx+=`<circle cx="${PX}" cy="${GY-30}" r="${RG}" fill="none" stroke="#1f5fa8" stroke-width="1" stroke-dasharray="4 6" opacity=".5" clip-path="url(#above)"/><circle id="pulse" cx="${PX}" cy="${GY-30}" r="10" fill="none" stroke="#e60026" stroke-width="2" clip-path="url(#above)" opacity="0"/><circle id="strobe" cx="${PX}" cy="${GY-30}" r="55" fill="url(#halo)" opacity="0"/><g id="puff"></g>`;
+  let H=72;
+  ticks.push(t=>{H=lerp(72,208,ease(t/3.5));poseTower('lt',H);lamps('lt',t-3.6);
+   const wx=1030-((t*20)%60);place('w1',wx,true);legs('w1',Math.sin(t*6.5));S('bt-led','opacity',Math.sin(t*4)>0?1:.25);S('gs-led','opacity',Math.sin(t*7)>0?1:.3);puffs('puff',864,GY-62,t);flow(t);solar(t);S('bt-soc','width',f1(4+20*((t%12)/12)));
+   /* operaio verso il WC: cammina, apre la porta, entra */
+   const w=t%11,door=575+66,dx=door+12;let mx,op=0,vis=1,st=0;
+   if(w<4.5){mx=lerp(470,dx-2,w/4.5);st=Math.sin(w*6.5)}else if(w<5.3){mx=dx-2;op=ease((w-4.5)/.8)}else if(w<6.3){mx=dx-2+ (w-5.3)*4;op=1;vis=1-ease((w-5.3)/1)}else if(w<7.1){mx=dx;op=1-ease((w-6.3)/.8);vis=0}else{mx=dx;op=0;vis=0}
+   place('w3',mx);legs('w3',st);S('w3','opacity',f1(vis));S('sa-door','transform',`translate(66,0) scale(${f1(1-.82*op)},1)`);
+   /* intrusione */
+   const u=t%11,trig=(PX-RG+40)/18;let tx,run=false;if(u<trig){tx=-40+u*18}else if(u<trig+.8){tx=-40+trig*18}else{run=true;tx=-40+trig*18-(u-trig-.8)*75}
+   place('th',tx,run);legs('th',u<trig?Math.sin(u*7):run?Math.sin(u*16)*1.3:0);
+   const al=u>=trig&&u<trig+4;const fs=al&&Math.floor(u*8)%2===0;S('pb-led','fill',al?(fs?'#ffffff':'#ff3b3b'):'#d9e6f3');S('strobe','opacity',fs?.95:0);
+   const pu=al?((u-trig)%1):1;S('pulse','r',f1(10+pu*(RG-10)));S('pulse','opacity',al?f1(.8*(1-pu)):0)});
+  pin('moduli');pin('sanitari');pin('ge');pin('quadri');pin('bat');pin('torri');pin('anti');
+ }
+ if(p===2){
+  const shx=[];for(let i=0;i<22;i++)shx.push(40+R()*400);
+  surf+=shx.map((x,i)=>shrub(x,.7+R()*.6,'sh'+i)).join('');for(let x=10;x<450;x+=10)surf+=`<g class="tf" data-x="${x}">${tuft(x,.8+R()*.4)}</g>`;
+  surf+=`<path d="M562,${GY}Q581,${GY+22} 600,${GY}Z" fill="#3b2c1f"/><path d="M598,${GY}Q624,${GY-24} 652,${GY}Z" fill="#8a6b48"/><path d="M640,${GY}Q660,${GY-14} 684,${GY}Z" fill="#b8b1a2"/>`+gravel(800,1196);
+  obj+=skid('mu',30,false,'mulch','verde')+exc('ex',470,false,'bucket','esc')+skid('ml',690,false,'bucket','minipale')+roller('rl',900,'rulli')+man('w3',536,true);
+  let mx=30,lx=690,rx=900;
+  ticks.push(t=>{mx=30+Math.min(t,15)/15*330;place('mu',mx);poseSkid('mu',4,0);S('mu-rot','transform',`translate(15,-2) rotate(${f1(t*720)})`);
+   shx.forEach((x,i)=>S('sh'+i,'opacity',x<mx+76?0:1));document.querySelectorAll('.tf').forEach(g=>g.setAttribute('opacity',+g.dataset.x<mx+76?0:1));
+   const a=kf((t%5)/5,DIG);poseExc('ex',...a);
+   const u=(t%8)/8;const k=kf(u,[[0,[690,-2,0]],[.35,[790,-28,0]],[.45,[790,-30,55]],[.55,[790,-30,0]],[.9,[690,-2,0]],[1,[690,-2,0]]]);lx=k[0];place('ml',lx);poseSkid('ml',k[1],k[2]);
+   rx=lerp(910,1080,ping(t,7));place('rl',rx);S('rl-d1','transform',`rotate(${f1(rx/13*57.3)})`);S('rl-dg','transform',`translate(75,${f1(-13+Math.sin(t*90)*.7)})`);let d='';for(let i=0;i<4;i++){const v=(t*1.3+i/4)%1;d+=`<circle cx="${f1(rx+75+(i-1.5)*8)}" cy="${f1(GY-2-v*10)}" r="${f1(2+v*4)}" fill="#cbbfa8" opacity="${f1(.6*(1-v))}"/>`}document.getElementById('dust').innerHTML=d});
+  pin('verde');pin('esc');pin('minipale');pin('rulli');fx+='<g id="dust"></g>';
+ }
+ if(p===3){
+  rows([[RX[0],'pile'],[RX[1],'pile']]);
+  for(let i=0;i<5;i++)obj+=`<rect x="950" y="${GY-6-i*6}" width="200" height="5" fill="${ST}"/>`;obj+=`<rect x="970" y="${GY-6}" width="6" height="30" fill="#6e5236" transform="translate(0,-24)"/><rect x="1110" y="${GY-30}" width="6" height="30" fill="#6e5236"/>`;
+  if(!rock){surf+=gravel(900,1196);obj+=piler('pd',RX[2]-69,'battipalo')+man('w4',650,true)+man('w5',RX[1]+20);
+   let top=-117;
+   ticks.push(t=>{const u=t%7;let ham;if(u<.8){top=-117;ham=lerp(-160,top,ease(u/.8))}else if(u<5.6){const v=(u-.8)/4.8;top=lerp(-117,-60,v);const s=(u*3.2)%1;ham=top-(s<.5?ease(s*2)*7:7*(1-ease((s-.5)*2)))}else{top=-60;ham=lerp(-60,-160,ease((u-5.6)/1.4))}
+    S('pd-pile','y',f1(top));S('pd-ham','transform',`translate(0,${f1(ham)})`);S('pd-hose','d',`M50,-44C60,-90 60,${f1(ham-40)} 69,${f1(ham-36)}`);S('pd-gps','opacity',(Math.sin(t*3)+1)/2*.8+.2)});
+   pin('battipalo')}
+  else{surf+=gravel(900,1196);
+   const A0=[-55,115.3],A1=[-30,121];
+   const tip=a=>excTip(a,0);
+   obj+=exc('ex',0,false,'auger','trivelle')+skid('mx',730,false,'mixer','benna')+man('w5',RX[1]+20);
+   under+=`<rect id="hole" x="${RX[2]-6}" y="${GY}" width="12" height="0" fill="#4d4a45"/>`;
+   let ax=0;
+   ticks.push(t=>{const v=ping(t,6);const a1=lerp(-55,-30,v);const Bx=BP[0]+61*Math.cos(rad(a1))+4*Math.sin(rad(a1));const c=cl((96-Bx)/37,-1,1);const sa=Math.acos(c)*57.3;const a2=sa-a1;
+    const ox=RX[2]-96;place('ex',ox);poseExc('ex',a1,a2,-(a1+a2));const tp=excTip(a1,a2);const bottom=tp[1]+57;S('hole','height',f1(Math.max(0,bottom)));ax=ox+tp[0];
+    document.getElementById('hx')?.setAttribute('patternTransform',`translate(0,${f1((t*30)%7)})`);
+    poseSkid('mx',-6,10);S('mx-rot','transform',`translate(13,-9) rotate(${f1(t*200)})`)});
+   pin('trivelle');pin('benna')}
+ }
+ if(p===4){
+  rows([[RX[0],'mod'],[RX[1],'mod'],[RX[2],'half'],[RX[3],'struct'],[RX[4],'struct']]);
+  surf+=gravel(880,1196);
+  obj+=`<g transform="translate(902,${GY})"><rect x="0" y="-4" width="34" height="4" fill="#a07a4a"/><rect x="0" y="-26" width="34" height="22" fill="#1d3d58"/><rect x="0" y="-30" width="34" height="4" fill="#a07a4a"/><rect x="0" y="-52" width="34" height="22" fill="#1d3d58"/></g>`;
+  obj+=fork('fk',188,'carrelli')+scis('sc',650,true,'piattaforme')+tele('te',1196,true,'pv','tele');
+  let hd=[0,0],lift=0,sh=8;
+  ticks.push(t=>{lift=30*ping(t,6);S('fk-car','transform',`translate(0,${f1(-lift)})`);
+   sh=8+(26+L)*ease(t/3);poseScis('sc',sh);S('newmod','opacity',ease((t-3.5)/2).toFixed(2));
+   const u=(t%9)/9;const k=kf(u,[[0,[10,0]],[.35,[-26,44]],[.6,[-26,44]],[.9,[10,0]],[1,[10,0]]]);poseTele('te',k[0],k[1]);hd=teleHead(k[0],k[1]);
+   legs('sc-w',0)});
+  pin('tele');pin('accessori');pin('carrelli');pin('piattaforme');
+ }
+ if(p===5||p===6){rows([[RX[0],'mod'],[RX[1],'mod'],[RX[2],'mod']]);if(p===6)rows([[RX[3],'mod']]);obj+=cabina('cab',1020,dusk);}
+ if(p===5){
+  under+=`<rect x="680" y="${GY}" width="340" height="24" fill="#3b2c1f"/><rect x="680" y="${GY+20}" width="340" height="4" fill="#d8c7a0"/><path id="cable" stroke="#0d0e0f" stroke-width="3.2" fill="none"/>`;
+  surf+=`<path d="M690,${GY}C760,${GY-10} 940,${GY-10} 1010,${GY}Z" fill="#8a6b48" opacity=".9"/>`;
+  obj+=exc('ex',574,false,'narrow','esc')+trailer('tr',900,'posacavi')+skid('tw',0,true,'forks','minipale')+man('w6',1000,true);
+  let tx=900;
+  ticks.push(t=>{const a=kf((t%5)/5,[[0,[-20,70,10]],[.3,[6,88,-20]],[.55,[8,112,40]],[.75,[-30,90,70]],[.88,[-26,70,-30]],[1,[-20,70,10]]]);poseExc('ex',...a);
+   const u=(t%16)/16;tx=lerp(950,770,ease(u/.9));place('tr',tx);S('tr-reel','transform',`translate(37,-44) rotate(${f1(-tx/27*57.3)})`);place('tw',tx-26,true);poseSkid('tw',0,0);
+   S('cable','d',`M${f1(tx+37)},${GY-25}C${f1(tx+37)},${GY} ${f1(tx+50)},${GY+19} ${f1(tx+80)},${GY+19}H1020`)});
+  pin('esc');pin('posacavi');
+ }
+ if(p===6){
+  const cb6=`M706,${GY-2}C800,${GY+1} 900,${GY+1} 1020,${GY-2}`;surf+=`<rect x="680" y="${GY}" width="340" height="6" fill="#b6a07c"/><path d="${cb6}" stroke="#1e2123" stroke-width="2.2" fill="none"/><path class="flow" d="${cb6}" stroke="#ffd24a" stroke-width="1.3" stroke-dasharray="3 9" fill="none"/>`;
+  obj+=genset('gs',652,'ge')+battery('bt',884,'bat')+ltower('la',238,'torri')+ltower('lb',946,'torri')+scis('sc',413,true,'piattaforme')+man('w7',1000,true);
+  let sh=8;
+  ticks.push(t=>{const Hm=lerp(72,208,ease(t/3));poseTower('la',Hm);poseTower('lb',Hm);lamps('la',t-3.1);lamps('lb',t-3.3);sh=8+(30+L)*ease((t-1)/3);poseScis('sc',sh);S('bt-led','opacity',Math.sin(t*4)>0?1:.25);S('gs-led','opacity',Math.sin(t*7)>0?1:.3);puffs('puff',670,GY-62,t);flow(t);const f=ease((t-3.6)/1.2)*(.88+.12*Math.sin(t*9)*Math.sin(t*2.3));S('cones','opacity',f.toFixed(2))});fx+='<g id="puff"></g>';
+  fx+=`<g id="cones">${[271,979].map(x=>`<path d="M${x-22},${GY-212}L${x+22},${GY-212}L${x+170},${GY}L${x-170},${GY}Z" fill="url(#cone)"/><circle cx="${x}" cy="${GY-214}" r="46" fill="url(#halo)"/>`).join('')}</g>`;
+  pin('ge');pin('bat');pin('torri');pin('piattaforme');
+ }
+ if(p===7){
+  rows([[RX[0],'mod'],[RX[1],'mod'],[RX[2],'mod']]);
+  surf+=`<rect x="660" y="${GY-4}" width="540" height="4" fill="#cbc4b4" opacity=".7"/>`;
+  const gx=[];for(let x=664;x<1196;x+=8)gx.push(x);surf+=gx.map((x,i)=>`<g class="gr" style="transform-origin:${x}px ${GY}px">${tuft(x,1,'#7aa055')}</g>`).join('');
+  obj+=tele('te',640,false,'hook','tele')+exc('ex',900,false,'bucket','esc')+skid('ml',1060,false,'bucket','minipale');
+  let lx=1060,hd=[0,0];
+  ticks.push(t=>{const u=(t%9)/9;const k=kf(u,[[0,[-23,60]],[.12,[-23,60]],[.45,[-38,60]],[.7,[-38,60]],[1,[-23,60]]]);poseTele('te',k[0],k[1]);hd=teleHead(k[0],k[1]);
+   const a=kf((t%6)/6,[[0,[-15,70,0]],[.3,[6,78,-25]],[.6,[10,96,-5]],[.8,[-10,80,10]],[1,[-15,70,0]]]);poseExc('ex',...a);
+   lx=lerp(1060,1124,ping(t,7));place('ml',lx);poseSkid('ml',-3,8);
+   const g=ease(t/10);document.querySelectorAll('.gr').forEach(e=>e.style.transform=`scaleY(${g.toFixed(2)})`)});
+  pin('tele');pin('esc');pin('minipale');
+ }
+ if(p===8){
+  rows(RX.map(x=>[x,'mod']));
+  for(let x=6;x<1196;x+=7)surf+=tuft(x,.6+R()*.5,'#5f8a45');
+  if(agri)for(const x of [200,250,440,490,680,730,920,970])surf+=crop(x);
+  const es=agri?1.45:1.15,eox=agri?440:486;obj+=exc('cl',eox,true,'manta','pulizia');fx+='<g id="drops"></g>';
+  obj+=skid('mw',648,false,'mulch','verde');
+  if(agri)obj+=scis('sc',178,true,'agri');
+  let br=[0,0],mx=648;
+  place('cl',eox,true,0,es);
+  ticks.push(t=>{const f=lerp(.3,.7,ping(t,6));const sp=surfY(RX[1],L,f);const C=[sp[0]+.42*8,sp[1]-.91*8];br=C;
+   const loc=[(eox-C[0])/es,(C[1]-GY)/es];const TA=-24.9;const att=add(loc,rot([0,-17],TA));const k=ikExc(att,TA);poseExc('cl',...k);
+   document.getElementById('rs')?.setAttribute('patternTransform',`translate(${f1((t*40)%8)},0)`);
+   let d='';for(let i=0;i<6;i++){const v=((t*1.4+i/6)%1);const ox=C[0]+(i-2.5)*9*.9,oy=C[1]+(i-2.5)*9*.42;d+=`<circle cx="${f1(ox+v*3)}" cy="${f1(oy+4+v*14)}" r="1.3" fill="#8fc3e6" opacity="${f1(.9*(1-v))}"/>`}document.getElementById('drops').innerHTML=d;
+   mx=lerp(648,690,ping(t,6));place('mw',mx);poseSkid('mw',4,0);S('mw-rot','transform',`translate(15,-2) rotate(${f1(t*720)})`);
+   if(agri)poseScis('sc',8+(70)*ease(t/3))});
+  pin('pulizia');pin('verde');if(agri)pin('agri');
+ }
+ const tint=dusk?`<rect y="${VY}" width="1200" height="${VHT}" fill="#1f2a4d" opacity=".2"/>`:'';
+ $('#svg').innerHTML=head+`<g class="fresh">${under}${surf}<path d="M0,${GY}H1200" stroke="#4f3b29" stroke-width="2"/>${obj}</g>${tint}${fx}<g id="leaders"></g>`;
+ 
+ $('#svg').querySelectorAll('.as').forEach(g=>g.addEventListener('click',()=>openP(g.dataset.id)));
+ const list=PH[ph].p;let n=0;const nums={};for(const id of list)if(!(id in nums))nums[id]=++n;
+ pinDefs=pinDefs.filter(q=>nums[q.id]);
+ $('#pins').innerHTML=pinDefs.map(q=>{const f=PR[q.id].f;return`<button class="pin ${f}" style="--c:${FAM[f].c}" data-id="${q.id}" aria-label="${esc(PR[q.id].n)}" aria-pressed="${cur===q.id}" type="button"><span>${nums[q.id]}</span></button>`}).join('');
+ pinEls=[...$('#pins').querySelectorAll('.pin')];pinEls.forEach(b=>b.addEventListener('click',()=>openP(b.dataset.id)));
+ t0=performance.now();step(reduce?t0+8000:t0);
+}
+let pinEls=[];
+function bbox(el,svg){const b=el.getBBox(),m=svg.getScreenCTM().inverse().multiply(el.getScreenCTM());let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]){const X=m.a*x+m.c*y+m.e,Y=m.b*x+m.d*y+m.f;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}return{x0,x1,y0,y1}}
+const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+function layoutPins(){const svg=$('#svg');const r=svg.getBoundingClientRect();if(!r.width)return;const sc=r.width/VW,wU=38/sc,hU=44/sc,pad=7/sc;
+ const obs=[...svg.querySelectorAll('g.as[id],g[id^="w"],g#th')].filter(e=>getComputedStyle(e).opacity!=='0'&&e.getAttribute('opacity')!=='0').map(e=>bbox(e,svg));const placed=[];let lead='';
+ pinDefs.map((q,i)=>({q,i,e:document.getElementById(q.el)})).filter(o=>o.e).map(o=>{const b=bbox(o.e,svg);o.q.top=o.q.top==null?b.y0:Math.min(b.y0,o.q.top+.25);o.tx=(b.x0+b.x1)/2;o.b=b;return o}).sort((a,b)=>a.tx-b.tx).forEach(o=>{
+  let x=o.tx,y=o.q.top-pad;const free=()=>!obs.some(b=>hit(rect(),b))&&!placed.some(b=>hit(rect(),b));const rect=()=>({x0:x-wU/2,x1:x+wU/2,y0:y-hU,y1:y});
+  let n=0;while((obs.some(b=>hit(rect(),b))||placed.some(b=>hit(rect(),b)))&&n<80){y-=4/sc*1.5;n++}
+  if(y-hU<VY+2){y=Math.max(o.q.top+hU*.9,VY+hU+4);let ok=false;for(let k=1;k<=16&&!ok;k++){for(const sg of [1,-1]){x=o.tx+sg*k*wU*.55;if(x<wU/2||x>VW-wU/2)continue;if(!obs.some(b=>hit(rect(),b))&&!placed.some(b=>hit(rect(),b))){ok=true;break}}}if(!ok){x=o.tx;n=0;while((obs.some(b=>hit(rect(),b))||placed.some(b=>hit(rect(),b)))&&n<60){y+=6/sc;n++}}}
+  o.q.y=o.q.y==null||y<o.q.y||Math.abs(o.q.y-y)>40?y:lerp(o.q.y,y,.2);o.q.x=x;y=o.q.y;placed.push(rect());
+  const tY=o.q.top;if(Math.abs(y-tY)>12/sc||x!==o.tx)lead+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(o.tx)}" y2="${f1(tY)}" stroke="#24292e" stroke-width="${f1(1.2/sc)}" stroke-dasharray="${f1(3/sc)} ${f1(3/sc)}" opacity=".6"/><circle cx="${f1(o.tx)}" cy="${f1(tY)}" r="${f1(2.2/sc)}" fill="#24292e" opacity=".7"/>`;
+  const e=pinEls[o.i];if(e){e.style.left=(x/VW*100).toFixed(2)+'%';e.style.top=((y-VY)/VHT*100).toFixed(2)+'%'}});
+ const L=document.getElementById('leaders');if(L)L.innerHTML=lead}
+function step(now){const t=(now-t0)/1000;for(const f of ticks)f(t);layoutPins()}
+function loop(now){raf=requestAnimationFrame(loop);if(reduce||!visible||document.hidden)return;step(now)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($('#scene'));
+function draw(){const key=`${ph}|${type}|${rock}`;if(key!==sceneKey){sceneKey=key;build()}else pinEls.forEach(b=>b.setAttribute('aria-pressed',String(cur===b.dataset.id)))}
+
+/* ================= INTERFACCIA ================= */
+const has=(id,p)=>sel.some(x=>x.id===id&&x.ph===p);
+function famTag(f,bu){return`<span class="fam"><i class="dot" style="--c:${FAM[f].c}"></i>${FAM[f].n} · ${bu||FAM[f].bu}</span>`}
+function side(){const s=$('#side'),P_=PH[ph];
+ if(cur){const r=PR[cur],other=phasesOf(cur);
+  s.innerHTML=`<div class="ca"><button class="back" id="bk" type="button">‹ Torna alla fase ${String(ph+1).padStart(2,'0')}</button>${famTag(r.f,r.bu)}<h2 style="margin:0">${r.n}</h2><p>${r.r}</p><div class="lab">La soluzione Alayan</div><p>${r.o}</p>${MEDIA[cur]&&MEDIA[cur].u?`<a class="site" href="${MEDIA[cur].u}" target="_blank" rel="noopener">Vedi sul sito Alayan: ${MEDIA[cur].t} ↗</a>`:''}</div><div class="cb">${(()=>{const m=MEDIA[cur]||{};return m.i?`<figure class="photo${m.c?' fit':''}"><img src="${m.i}" alt="${esc(r.n)}" loading="lazy"><figcaption>${m.src}</figcaption></figure>`:''})()}${r.sp.length?`<table>${r.sp.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`:''}<div class="lab">Da valutare insieme</div><p>${r.e}</p>${other.length?`<div class="lab">Nelle fasi</div><div class="chips">${other.map(i=>`<button class="chip" type="button" data-ph="${i}">${String(i+1).padStart(2,'0')} ${PH[i].s.replace('­','')}</button>`).join('')}</div>`:''}<span class="src">Fonte: brochure Alayan fotovoltaico, ${r.src}. Dati da verificare con la filiale.</span><button class="primary" type="button" id="addOne">${has(cur,ph)?'✓ Nel progetto · rimuovi':'+ Aggiungi al progetto'}</button></div>`;
+  $('#bk').onclick=()=>{cur=null;render()};$('#addOne').onclick=()=>toggle(cur,ph);
+  s.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{ph=+b.dataset.ph;render()});return}
+ const items=P_.p;let n=0;const seen={};
+ const cont=ph>0&&ph<6?CONT.filter(id=>!P_.p.includes(id)):[];
+ const na=id=>(ph===2&&((rock&&id==='battipalo')||(!rock&&id!=='battipalo')))||(id==='agri'&&type!=='agri');
+ s.innerHTML=`<div class="ca"><span class="kick">Fase ${ph+1} di 8</span><h2 style="margin:0">${P_.n}</h2><p>${P_.d}</p>${ph===2?`<div class="seg" role="group" aria-label="Tipo di terreno"><button type="button" data-rock="0" aria-pressed="${!rock}">Terreno adatto all'infissione</button><button type="button" data-rock="1" aria-pressed="${rock}">Roccioso</button></div>`:''}</div><div class="cb"><div class="lab">In questa fase</div><div class="list">${items.map(id=>{const r=PR[id];const k=seen[id]?seen[id]:(seen[id]=++n);const hint=ph===2&&na(id)?'sul terreno '+(id==='battipalo'?'adatto all\'infissione':'roccioso'):id==='agri'&&type!=='agri'?'solo impianti agrivoltaici':(r.bu||FAM[r.f].bu);return`<div class="item" style="border-left:4px solid ${FAM[r.f].c}"><button type="button" data-open="${id}"><span>${k}. ${r.n}</span><small>${hint}</small></button><button class="plus" type="button" data-add="${id}" aria-pressed="${has(id,ph)}" aria-label="${has(id,ph)?'Rimuovi':'Aggiungi'} ${esc(r.n)}">${has(id,ph)?'✓':'+'}</button></div>`}).join('')}</div>${cont.length?`<div class="lab">Sempre in cantiere, dalla fase 01 alla 07</div><div class="chips">${cont.map(id=>`<button class="chip" type="button" data-open="${id}"><i class="dot" style="--c:${FAM[PR[id].f].c}"></i>${PR[id].n}</button>`).join('')}</div>`:''}<button class="primary" type="button" id="addAll">+ Aggiungi tutte le soluzioni della fase</button></div>`;
+ s.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openP(b.dataset.open));
+ s.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>toggle(b.dataset.add,ph));
+ s.querySelectorAll('[data-rock]').forEach(b=>b.onclick=()=>{rock=b.dataset.rock==='1';render()});
+ $('#addAll').onclick=()=>{let k=0;for(const id of items){if(na(id))continue;if(!has(id,ph)){sel.push({id,ph});k++}}save();toast(k?`${k} soluzioni aggiunte al progetto`:'Le soluzioni della fase sono già nel progetto');render()}}
+function openP(id){if(!PH[ph].p.includes(id)&&!CONT.includes(id)){const o=phasesOf(id);if(o.length)ph=o[0]}cur=id;stop();render();if(innerWidth<860)$('#side').scrollIntoView({behavior:'smooth',block:'start'})}
+function toggle(id,p){const i=sel.findIndex(x=>x.id===id&&x.ph===p);if(i>=0){sel.splice(i,1);toast('Rimosso dal progetto')}else{sel.push({id,ph:p});toast('Aggiunto al progetto')}save();render()}
+function save(){store.set('sel',sel);$('#count').textContent=sel.length}
+function steps(){$('#steps').innerHTML=PH.map((q,i)=>`<button type="button" data-step="${i}" ${i===ph?'aria-current="step"':''}><b>${String(i+1).padStart(2,'0')}</b>${q.s}</button>`).join('');
+ $('#steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{ph=+b.dataset.step;cur=null;stop();render()});
+ const a=$('#steps [aria-current]'),sc=$('#steps');if(a&&sc.scrollWidth>sc.clientWidth)sc.scrollLeft=a.offsetLeft-sc.offsetLeft-sc.clientWidth/2+a.clientWidth/2}
+function legend(){$('#legend').innerHTML=Object.values(FAM).map(f=>`<span><i style="--c:${f.c}"></i>${f.n} <span style="opacity:.75">(${f.bu})</span></span>`).join('')+`<span>Mezzi in scala: 1 m = 26 px</span>`}
+const GOV={esc:{m:[2,5,7,8],c:[3,4,6]},minipale:{m:[2,7,8],c:[3,4,5,6]},tele:{m:[3,4,5,6,7],c:[]},carrelli:{m:[3,4,5,6,7],c:[]},accessori:{m:[3,4,5,6,7],c:[]}};
+function gst(id,i){if(i<0||i>7)return 0;const g=GOV[id];if(g)return g.m.includes(i+1)?1:g.c.includes(i+1)?2:0;return phasesOf(id).includes(i)?1:(CONT.includes(id)&&i<=6)?2:0}
+function gantt(){const fams=['mod','pow','sec','mac'];let h=`<div class="gh">Soluzione</div>`+PH.map((q,i)=>`<div class="gh"><button type="button" data-g="${i}" class="${i===ph?'on':''}" title="${esc(q.n)}">${String(i+1).padStart(2,'0')}</button></div>`).join('');
+ const ids=Object.keys(PR).filter(id=>id!=='roof');
+ for(const f of fams){h+=`<div class="fh"><i class="dot" style="--c:${FAM[f].c}"></i>${FAM[f].n} · ${FAM[f].bu}</div>`;
+  for(const id of ids.filter(i=>PR[i].f===f)){const on=phasesOf(id),c=CONT.includes(id);h+=`<div class="rl"><button type="button" data-open="${id}">${PR[id].n}</button></div>`;
+   for(let i=0;i<8;i++){const k=gst(id,i),m=k===1,act=k>0;const prev=gst(id,i-1)===k,next=gst(id,i+1)===k;
+    h+=`<div class="cell ${i===ph?'cur':''}">${act?`<div class="bar ${m?'':'cont'} ${prev?'':'s'} ${next?'':'e'}" style="--c:${FAM[f].c}"></div>`:''}</div>`}}}
+ $('#gantt').innerHTML=h;$('#gantt').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ph=+b.dataset.g;cur=null;stop();render();$('#scene').scrollIntoView({behavior:'smooth',block:'center'})});
+ $('#gantt').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openP(b.dataset.open);$('#scene').scrollIntoView({behavior:'smooth',block:'center'})})}
+function render(){document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));steps();draw();side();gantt();$('#count').textContent=sel.length}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function stop(){if(timer){clearInterval(timer);timer=null;$('#play').setAttribute('aria-pressed','false');$('#play').textContent='▶ Guarda l\'avanzamento'}}
+$('#play').onclick=()=>{if(timer){stop();return}cur=null;if(ph===7)ph=0;render();$('#play').setAttribute('aria-pressed','true');$('#play').textContent='❚❚ Pausa';timer=setInterval(()=>{if(ph>=7){stop();return}ph++;render()},7000)};
+$('#prev').onclick=()=>{if(ph>0){ph--;cur=null;stop();render()}};$('#next').onclick=()=>{if(ph<7){ph++;cur=null;stop();render()}};
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;store.set('type',type);render()});
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{type=b.dataset.goto;store.set('type',type);ph=type==='agri'?7:2;cur=null;render();$('#t1').scrollIntoView({behavior:'smooth'})});
+$('#roofBtn').onclick=()=>{if(!has('roof',-1)){sel.push({id:'roof',ph:-1});save();toast('Coperture aggiunte al progetto')}else toast('Già nel progetto')};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,dialog'))return;if(e.key==='ArrowRight'&&ph<7){ph++;cur=null;stop();render()}if(e.key==='ArrowLeft'&&ph>0){ph--;cur=null;stop();render()}});
+const F=['co','loc','mw','per','note'];
+for(const k of F){const el=$('#f_'+k);el.value=store.get('f_'+k,'');el.oninput=()=>{store.set('f_'+k,el.value);summary()}}
+function summary(){const v=k=>$('#f_'+k).value.trim();const groups={};for(const x of sel)(groups[x.ph]=groups[x.ph]||[]).push(PR[x.id].n);
+ const lines=['Richiesta soluzioni Alayan per cantiere fotovoltaico','',`Società: ${v('co')||'—'}`,`Località: ${v('loc')||'—'}`,`Tipologia: ${type==='agri'?'agrivoltaico':'a terra'}${v('mw')?' · '+v('mw')+' MWp':''}`,`Periodo: ${v('per')||'—'}`,''];
+ Object.keys(groups).map(Number).sort((a,b)=>a-b).forEach(p=>{lines.push(p<0?'Altre esigenze':`Fase ${String(p+1).padStart(2,'0')} · ${PH[p].n}`);groups[p].forEach(n=>lines.push('  - '+n))});
+ if(v('note'))lines.push('','Note: '+v('note'));lines.push('','Riepilogo indicativo da verificare con Alayan: non costituisce preventivo né conferma di disponibilità.');$('#sum').value=lines.join('\n')}
+function list(){const g={};sel.forEach((x,i)=>(g[x.ph]=g[x.ph]||[]).push([x,i]));const keys=Object.keys(g).map(Number).sort((a,b)=>a-b);
+ $('#selList').innerHTML=keys.length?keys.map(p=>`<div class="ph">${p<0?'Altre esigenze':`${String(p+1).padStart(2,'0')} · ${PH[p].n}`}</div>`+g[p].map(([x,i])=>`<div class="row"><span><i class="dot" style="--c:${FAM[PR[x.id].f].c}"></i>${PR[x.id].n}</span><button type="button" data-rm="${i}">Rimuovi</button></div>`).join('')).join(''):'<p class="src">Il progetto è vuoto: esplora le fasi e aggiungi le soluzioni con il pulsante +.</p>';
+ $('#selList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sel.splice(+b.dataset.rm,1);save();list();summary();side()});summary()}
+$('#cartBtn').onclick=()=>{stop();list();$('#dlg').showModal()};$('#close').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+$('#clear').onclick=()=>{sel=[];save();list();render()};
+$('#copy').onclick=async()=>{const t=$('#sum').value;try{await navigator.clipboard.writeText(t);toast('Riepilogo copiato')}catch(e){const s=$('#sum');s.removeAttribute('readonly');s.select();s.setAttribute('readonly','');toast('Testo selezionato: copialo con Ctrl+C')}};
+legend();render();raf=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
